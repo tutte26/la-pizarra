@@ -45,7 +45,7 @@
   // ---------- Piezas comunes ----------
   const initials = name => name.replace(/\b(de|del|la|las|los|el)\b/gi, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const crest = (t, size) => `<span class="crest ${size || ''}" style="background:${esc(t.color)}" aria-hidden="true">${esc(t.abbr ? t.abbr.slice(0, 3) : initials(t.name))}</span>`;
-  const champCrest = (c, size) => `<span class="crest ${size || ''}" style="background:${esc(c.color)}" aria-hidden="true">${esc(initials(c.short))}</span>`;
+  const champCrest = (c, size) => { const w = (c.short || '').split(' ')[0], t = /^[A-ZÁÉÍÓÚÑ]{2,5}$/.test(w) ? w : initials(c.short); return `<span class="crest ${size || ''}" style="background:${esc(c.color)}${t.length > 3 ? ';font-size:.78em;letter-spacing:-.02em' : ''}" aria-hidden="true">${esc(t)}</span>`; };
   const pLink = p => `<a href="${href.player(p)}">${esc(S.names(p))}</a>`;
   const catName = (champ, cat) => (S.cat(champ, cat) || {}).name || cat;
   const recordOf = teamId => { const r = S.teamRecord(teamId); return r ? r.JG + '-' + r.JP + (r.JE ? '-' + r.JE : '') : '0-0'; };
@@ -100,8 +100,8 @@
     const today = S.games().filter(g => g.date === S.today && g.status === 'scheduled').slice(0, 6);
     const nTeams = champs.reduce((n, c) => n + S.teams(c.id).length, 0);
     const nGames = S.games().filter(g => g.status !== 'scheduled').length;
-    const nPlayers = Object.keys(window.LP_DEMO.players).length;
-    const fc = champs[0], fcat = fc.categories[0];
+    const nPlayers = champs.reduce((n, c) => n + S.teams(c.id).reduce((m, t) => m + (t.players || []).length, 0), 0);
+    const fc = champs.find(c => S.games({ champ: c.id, status: 'final' }).length) || champs[0], fcat = fc && fc.categories[0];
     let h = `<section class="hero">
       <div><div class="eyebrow">Estadísticas de béisbol en vivo</div>
         <h1>Tu liga, <em>jugada</em> por jugada</h1>
@@ -112,10 +112,11 @@
       <img class="logo" src="img/logo.png" alt="La Pizarra">
     </section>`;
     if (live.length) h += `<section class="stack"><div class="section-head"><h2><span class="live-dot"></span>En vivo ahora</h2></div><div class="grid game-grid">${live.map(gameCard).join('')}</div></section>`;
-    h += `<section class="stack"><div class="section-head"><h2>Campeonatos activos</h2><a class="link" href="#/campeonatos">Ver todos</a></div><div class="grid champ-grid">${champs.map(champCard).join('')}</div></section>`;
+    h += champs.length ? `<section class="stack"><div class="section-head"><h2>Campeonatos activos</h2><a class="link" href="#/campeonatos">Ver todos</a></div><div class="grid champ-grid">${champs.map(champCard).join('')}</div></section>`
+      : `<section class="card empty"><h3>Muy pronto</h3><p>Aquí aparecerán los campeonatos, los juegos en vivo y las estadísticas en cuanto se carguen.</p></section>`;
     if (today.length) h += `<section class="stack"><div class="section-head"><h2>Más tarde hoy</h2></div><div class="grid game-grid">${today.map(gameCard).join('')}</div></section>`;
-    h += `<section class="stack"><div class="section-head"><h2>Resultados recientes</h2></div><div class="grid game-grid">${finals.map(gameCard).join('')}</div></section>`;
-    h += `<section class="stack"><div class="section-head"><div><div class="eyebrow">${esc(fc.short)} · ${esc(fcat.name)}</div><h2>Líderes</h2></div><a class="link" href="${href.champ(fc.id, fcat.id, 'lideres')}">Todos los líderes</a></div>${leadersGrid(fc.id, fcat.id, 4)}</section>`;
+    if (finals.length) h += `<section class="stack"><div class="section-head"><h2>Resultados recientes</h2></div><div class="grid game-grid">${finals.map(gameCard).join('')}</div></section>`;
+    if (fc && fcat && finals.length) h += `<section class="stack"><div class="section-head"><div><div class="eyebrow">${esc(fc.short)} · ${esc(fcat.name)}</div><h2>Líderes</h2></div><a class="link" href="${href.champ(fc.id, fcat.id, 'lideres')}">Todos los líderes</a></div>${leadersGrid(fc.id, fcat.id, 4)}</section>`;
     return h;
   }
   function champCard(c) {
@@ -129,7 +130,7 @@
     </a>`;
   }
   function viewChamps() {
-    return `<div class="section-head"><h2>Campeonatos</h2></div><div class="grid champ-grid">${S.champs().map(champCard).join('')}</div>`;
+    return `<div class="section-head"><h2>Campeonatos</h2></div>` + (S.champs().length ? `<div class="grid champ-grid">${S.champs().map(champCard).join('')}</div>` : `<div class="card empty"><h3>Todavía no hay campeonatos</h3><p>Muy pronto aparecerán aquí.</p></div>`);
   }
   function viewLive() {
     const live = S.games({ status: 'live' });
