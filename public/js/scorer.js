@@ -68,7 +68,9 @@
   function viewDesk() {
     if (!sc.user) return needLogin();
     const list = accessList();
-    if (!list.length) return `<section class="card empty"><h3>No tienes campeonatos asignados</h3><p>Pide al administrador que te asigne un campeonato y categoría.</p></section>`;
+    if (!list.length) return scHeader('Mis juegos') + (sc.user.role === 'admin'
+      ? `<section class="card empty"><h3>Todavía no hay campeonatos</h3><p>Crea el primero en Administración o carga un respaldo.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#/admin/campeonatos">Crear campeonato</a><a class="btn" href="#/admin/respaldo">Cargar respaldo</a></div></section>`
+      : `<section class="card empty"><h3>No tienes campeonatos asignados</h3><p>Pide al administrador que te asigne un campeonato y categoría.</p></section>`);
     if (!sc.deskCat || !list.some(x => x.champ.id + '|' + x.cat.id === sc.deskCat)) sc.deskCat = list[0].champ.id + '|' + list[0].cat.id;
     const [cid, kid] = sc.deskCat.split('|');
     const champ = S.champ(cid), cat = S.cat(cid, kid);
