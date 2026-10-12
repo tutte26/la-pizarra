@@ -366,6 +366,7 @@ table.data .rk { color: var(--muted); font-family: var(--font-display); font-wei
 .sc-title { font-size: clamp(24px, 4vw, 32px); font-weight: 800; font-style: italic; text-transform: uppercase; }
 .sc-top { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 14px; }
 .err { color: var(--red); font-weight: 600; font-size: 14px; margin: 0; }
+.ok-msg { color: var(--ok); font-weight: 600; font-size: 14px; margin: 0; }
 .linkbtn { background: none; border: 0; padding: 2px 4px; color: var(--red); font-weight: 700; font-size: 13px; text-decoration: underline; }
 .btn.big { min-height: 52px; padding: 12px 22px; font-size: 16px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }

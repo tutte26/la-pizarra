@@ -40,6 +40,15 @@
 
   // ---------- Acceso ----------
   function viewLogin() {
+    if (S.online && S.inRecovery && S.inRecovery()) return `<section class="card login"><img src="img/emblem.png" alt=""><div><div class="eyebrow">Cambiar contraseña</div><h2 class="sc-title">Escribe tu nueva contraseña</h2></div>
+      <form id="scNewPass" novalidate class="stack" style="text-align:left">
+        <p class="muted" style="margin:0">Cuenta: <b>${esc(sc.user ? sc.user.user : '')}</b></p>
+        <div class="field-row"><label for="npPass">Nueva contraseña (mínimo 8 caracteres)</label><input id="npPass" type="password" autocomplete="new-password" required></div>
+        <div class="field-row"><label for="npPass2">Repítela</label><input id="npPass2" type="password" autocomplete="new-password" required></div>
+        <label class="check"><input type="checkbox" data-showpass="npPass,npPass2"> Mostrar contraseña</label>
+        <p class="err" id="npErr" hidden></p>
+        <button class="btn primary" type="submit">Guardar contraseña</button>
+      </form></section>`;
     if (sc.user && S.online && (sc.user.role === 'pending' || sc.user.role === 'disabled')) return `<section class="card login"><img src="img/emblem.png" alt=""><div><div class="eyebrow">Cuenta creada</div><h2 class="sc-title">Hola, ${esc(sc.user.name)}</h2></div>
       <p class="muted" style="margin:0">Tu cuenta (${esc(sc.user.user)}) ya existe, pero todavía no tiene permisos. Pídele al administrador de La Pizarra que te asigne los campeonatos que vas a anotar.</p><button class="btn primary" data-sc="recheck">Ya me dieron acceso</button><button class="btn" data-sc="logout">Salir</button></section>`;
     if (sc.user) return `<section class="card login"><img src="img/emblem.png" alt=""><div><div class="eyebrow">Sección del anotador</div><h2 class="sc-title">Hola, ${esc(sc.user.name)}</h2></div>
@@ -48,9 +57,19 @@
       <form id="scLogin" novalidate>
         <div class="field-row"><label for="lgUser">${S.online ? 'Correo' : 'Usuario'}</label><input id="lgUser" ${S.online ? 'type="email"' : ''} autocomplete="username" autocapitalize="none" required></div>
         <div class="field-row"><label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password" required></div>
+        <label class="check" style="margin:2px 0 6px"><input type="checkbox" data-showpass="lgPass"> Mostrar contraseña</label>
+        ${S.online && S.authNotice && S.authNotice() ? `<p class="err" style="margin:0 0 8px">${esc(S.authNotice())}</p>` : ''}
         <p class="err" id="lgErr" hidden></p>
         <button class="btn primary" type="submit">Entrar</button>
       </form>
+      ${S.online ? `<details class="roster-box" ${sc.forgotOpen ? 'open' : ''}><summary>¿Olvidaste tu contraseña?</summary>
+        <form id="scForgot" novalidate class="stack" style="margin-top:10px;text-align:left">
+          <p class="muted" style="margin:0">Escribe el correo de tu cuenta. Te llega un enlace para crear una contraseña nueva (revisa también la carpeta de spam).</p>
+          <div class="field-row"><label for="fgEmail">Correo</label><input id="fgEmail" type="email" autocomplete="email" autocapitalize="none" required></div>
+          <p class="err" id="fgErr" hidden></p>
+          <p class="ok-msg" id="fgOk" hidden></p>
+          <button class="btn navy" type="submit">Enviarme el enlace</button>
+        </form></details>` : ''}
       ${S.online ? `<details class="roster-box" ${sc.signupOpen ? 'open' : ''}><summary>¿Eres anotador y no tienes cuenta? Créala aquí</summary>
         <form id="scSignup" novalidate class="stack" style="margin-top:10px;text-align:left">
           <div class="field-row"><label for="suName">Nombre y apellido</label><input id="suName" autocomplete="name" required></div>
@@ -722,6 +741,29 @@
     if (t.id === 'deskSearch') { const q = t.value.trim(); document.querySelectorAll('#deskTable tbody tr').forEach(tr => { tr.hidden = q && !String(tr.dataset.num).startsWith(q); }); }
   }
   function onSubmit(e) {
+    if (e.target.id === 'scForgot') {
+      e.preventDefault();
+      const email = document.getElementById('fgEmail').value.trim(), er = document.getElementById('fgErr'), ok = document.getElementById('fgOk');
+      er.hidden = true; ok.hidden = true;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { er.textContent = 'Escribe un correo válido.'; er.hidden = false; return; }
+      const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; sc.forgotOpen = true;
+      S.resetPassword(email).then(r => {
+        btn.disabled = false;
+        if (!r.ok) { er.textContent = r.error; er.hidden = false; return; }
+        ok.textContent = 'Listo. Si ' + email + ' tiene una cuenta, en unos minutos te llega un correo con el enlace. Ábrelo y escribe tu nueva contraseña.'; ok.hidden = false;
+      });
+      return;
+    }
+    if (e.target.id === 'scNewPass') {
+      e.preventDefault();
+      const p1 = document.getElementById('npPass').value, p2 = document.getElementById('npPass2').value, er = document.getElementById('npErr');
+      const fail = m => { er.textContent = m; er.hidden = false; };
+      if (p1.length < 8) return fail('La contraseña debe tener al menos 8 caracteres.');
+      if (p1 !== p2) return fail('Las dos contraseñas no son iguales.');
+      const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+      S.updatePassword(p1).then(r => { btn.disabled = false; if (!r.ok) return fail(r.error); toast('Contraseña cambiada.'); go('#/anotador'); rerender(); });
+      return;
+    }
     if (e.target.id === 'scSignup') {
       e.preventDefault();
       const name = document.getElementById('suName').value.trim(), email = document.getElementById('suEmail').value.trim(), pass = document.getElementById('suPass').value;
@@ -744,7 +786,8 @@
     const btn = e.target.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
     Promise.resolve(S.login(document.getElementById('lgUser').value, document.getElementById('lgPass').value)).then(u => {
       if (btn) btn.disabled = false;
-      if (!u) { const er = document.getElementById('lgErr'); er.textContent = S.online ? 'Correo o contraseña incorrectos, o sin conexión. Revisa e intenta de nuevo.' : 'Usuario o contraseña incorrectos. Revisa e intenta de nuevo.'; er.hidden = false; return; }
+      if (!u) { const er = document.getElementById('lgErr'); er.textContent = S.online ? ((S.authError && S.authError()) || 'Correo o contraseña incorrectos, o sin conexión. Revisa e intenta de nuevo.') : 'Usuario o contraseña incorrectos. Revisa e intenta de nuevo.'; er.hidden = false; return; }
+      if (S.clearAuthNotice) S.clearAuthNotice();
       setSession(u);
       if (S.online && (u.role === 'pending' || u.role === 'disabled')) { rerender(); return; }
       go('#/anotador');
@@ -756,6 +799,7 @@
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
   document.addEventListener('submit', onSubmit);
+  document.addEventListener('change', e => { const ids = e.target.dataset && e.target.dataset.showpass; if (!ids) return; ids.split(',').forEach(id => { const el = document.getElementById(id); if (el) el.type = e.target.checked ? 'text' : 'password'; }); });
 
   function afterRender(route) {
     if (route.view === 'score' || route.view === 'desk') { try { document.title = 'Anotador · La Pizarra'; } catch (e) {} }

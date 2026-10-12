@@ -29,11 +29,12 @@ Vas a crear tres cuentas, en este orden: **GitHub** (guarda el código), **Supab
 4. En el menú de la izquierda abre **SQL Editor** → **New query**.
 5. Abre el archivo `supabase/schema.sql`, copia **todo** su contenido, pégalo y toca **Run**. Debe decir algo como *Success*.
 6. En el menú, abre **Authentication** y busca la configuración del proveedor **Email** (puede estar en *Sign In / Providers*). **Desactiva "Confirm email"** y guarda. Así los anotadores pueden entrar apenas crean su cuenta, sin depender de correos de confirmación.
-7. Abre **Project Settings** → **API** (o **API Keys**) y copia dos datos:
+7. En **Authentication** → **URL Configuration**, pon en **Site URL** la dirección de tu página (por ejemplo `https://la-pizarra.pages.dev`) y agrégala también en **Redirect URLs** como `https://la-pizarra.pages.dev/**`. Así funciona el enlace de «¿Olvidaste tu contraseña?».
+8. Abre **Project Settings** → **API** (o **API Keys**) y copia dos datos:
    - **Project URL** (algo como `https://abcd1234.supabase.co`)
    - La clave **pública**: se llama `anon` / `public` o `publishable`.
    - ⚠️ **Nunca copies ni compartas la clave secreta** (`service_role` o `secret`). La Pizarra no la necesita.
-8. Pon esos dos datos en el archivo `public/js/config.js`:
+9. Pon esos dos datos en el archivo `public/js/config.js`:
    - Si yo subí el código, mándame los dos datos por el chat (los dos son públicos) y lo actualizo.
    - Si lo subiste tú: en GitHub abre `public/js/config.js`, toca el lápiz ✏️, pégalos entre las comillas y toca **Commit changes**.
 
