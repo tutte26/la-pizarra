@@ -135,7 +135,7 @@
 
   // ---------- Preparar el juego ----------
   // Lee un roster pegado: una línea por pelotero, por ejemplo "13 Salvador Pérez C D/D" o copiado de Excel
-  const POS_ALIAS = { DH: 'BA', BD: 'BA', BA: 'BA', OF: 'UT', IF: 'UT', UT: 'UT', SP: 'P', RP: 'P', LHP: 'P', RHP: 'P', JC: 'UT', JA: 'UT', LD: 'UT' };
+  const POS_ALIAS = { DH: 'BA', BD: 'BA', BA: 'BA', OF: 'OF', IF: 'IF', INF: 'IF', UT: 'UT', SP: 'P', RP: 'P', LHP: 'P', RHP: 'P', JC: 'UT', JA: 'UT', LD: 'UT' };
   const HAND = c => ({ D: 'D', R: 'D', Z: 'Z', L: 'Z', I: 'Z', A: 'A', S: 'A', B: 'A' }[String(c).toUpperCase()] || null);
   function parseRoster(text) {
     const out = [], bad = [];

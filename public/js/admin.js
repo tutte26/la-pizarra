@@ -5,7 +5,7 @@
   const S = window.LP.store;
   const U = () => window.LP.ui;
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const POS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'UT'];
+  const POS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'IF', 'OF', 'UT'];
   const ad = { champ: null, cat: null, edit: null, team: null, teamEdit: null, playerEdit: null, gameEdit: null, gen: null, userEdit: null, armed: null, paste: '' };
   const rerender = () => U().render();
   const toast = m => U().toast(m);
@@ -329,7 +329,7 @@
         if (!arm('restore')) return;
         const file = ad.restoreFile; t.disabled = true; t.textContent = 'Restaurando…';
         file.text().then(txt => { let data; try { data = JSON.parse(txt); } catch (e) { throw new Error('El archivo no es un respaldo de La Pizarra.'); } if (data.app !== 'La Pizarra') throw new Error('El archivo no es un respaldo de La Pizarra.'); return S.importData(data).then(() => data); })
-          .then(data => { ad.restoreFile = null; rerender(); toast('Respaldo restaurado: ' + (data.games || []).length + ' juegos.'); })
+          .then(data => { ad.restoreFile = null; rerender(); toast('Restaurado: ' + [[(data.champs || []).length, 'campeonato', 'campeonatos'], [(data.teams || []).length, 'equipo', 'equipos'], [(data.players || []).length, 'pelotero', 'peloteros'], [(data.games || []).length, 'juego', 'juegos']].filter(x => x[0]).map(x => x[0] + ' ' + (x[0] === 1 ? x[1] : x[2])).join(', ') + '.'); })
           .catch(e => { rerender(); const er2 = document.getElementById('restoreErr'); if (er2) { er2.textContent = e.message; er2.hidden = false; } });
         return;
       }
