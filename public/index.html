@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1d42">
+<meta name="description" content="La Pizarra: estadísticas de béisbol en vivo, jugada por jugada.">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<title>La Pizarra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<div class="demo-banner" id="demoBanner"><b>Demostración</b> · Campeonatos, equipos y peloteros inventados para mostrar cómo funciona La Pizarra.</div>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#/" aria-label="La Pizarra, inicio">
+      <img src="img/emblem.png" alt="">
+      <span class="wordmark">La Pizarra<small>Estadísticas de béisbol</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Principal">
+      <a href="#/" data-nav="home">Inicio</a>
+      <a href="#/campeonatos" data-nav="champs">Campeonatos</a>
+      <a href="#/envivo" data-nav="live">En vivo</a>
+      <a href="#/acceso" data-nav="login" class="cta">Anotadores</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Cambiar tema"></button>
+  </div>
+</header>
+<div class="wrap"><main id="view"><div class="card empty"><h3>Abriendo La Pizarra…</h3><p>Cargando campeonatos y juegos.</p></div></main></div>
+<footer class="site-foot">
+  <div class="wrap">
+    <div><span class="wordmark">La Pizarra</span><div style="margin-top:6px">Estadísticas de béisbol, jugada por jugada.</div></div>
+    <div style="font-size:13px;max-width:52ch">Las estadísticas se calculan según las Reglas Oficiales de Béisbol 2026 y las reglas de cada campeonato. <span id="demoFoot">Versión de demostración con datos inventados.</span></div>
+  </div>
+</footer>
+<div id="toast" class="toast" hidden></div>
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.zip
+tools/pruebas/*.json
+tools/pruebas/*.png
+__pycache__/
