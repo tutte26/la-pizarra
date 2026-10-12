@@ -21,7 +21,7 @@ try:
         # 1) Respaldo de la demostración
         demo = b.new_page()
         demo.route('**/fonts.g*/**', lambda r: r.abort())
-        demo.goto('file://' + ROOT + '/index.html'); demo.wait_for_timeout(1200)
+        demo.goto(BASE + 'index.html?demo=1'); demo.wait_for_timeout(1200)
         backup = demo.evaluate('JSON.stringify(LP.store.exportData())')
         bpath = os.path.join(HERE, 'respaldo-demo.json'); open(bpath, 'w').write(backup)
         R['backup_kb'] = len(backup) // 1024; demo.close()

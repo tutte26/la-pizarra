@@ -5,7 +5,7 @@
   var cfg = window.LP_CONFIG || {};
   var online = !!(cfg.supabaseUrl && cfg.supabaseKey);
   var files = online
-    ? ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', 'js/store-online.js']
+    ? ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js', 'js/store-online.js']
     : ['js/demo-data.js', 'js/store.js'];
   files = files.concat(['js/scorer.js', 'js/admin.js', 'js/tv.js', 'js/app.js']);
   if (online) { // en línea: sin avisos de demostración

@@ -104,6 +104,9 @@ class H(SimpleHTTPRequestHandler):
         b = json.dumps(obj).encode(); self.send_response(code)
         self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
+        if self.path.startswith('/js/config.js') and 'demo=1' in (self.headers.get('Referer') or ''):
+            b = b"window.LP_CONFIG = { supabaseUrl: '', supabaseKey: '' };"
+            self.send_response(200); self.send_header('Content-Type', 'application/javascript'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if self.path.startswith('/js/config.js'):
             b = ("window.LP_CONFIG = { supabaseUrl: 'http://localhost:%d/mock', supabaseKey: 'anon-publica-de-prueba' };" % PORT).encode()
             self.send_response(200); self.send_header('Content-Type', 'application/javascript'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
