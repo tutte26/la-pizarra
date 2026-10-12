@@ -1,0 +1,14 @@
+{
+  "name": "La Pizarra",
+  "short_name": "La Pizarra",
+  "description": "Estadísticas de béisbol en vivo, jugada por jugada.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1d42",
+  "theme_color": "#0b1d42",
+  "lang": "es",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
