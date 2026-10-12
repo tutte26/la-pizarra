@@ -4,6 +4,14 @@
     const SK = 'mock-session';
     let session = null; try { session = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
     const authCbs = [];
+    // Enlace de recuperación: #access_token=...&type=recovery (como supabase-js en modo implícito)
+    const h = String(location.hash || '');
+    let pendingRecovery = null;
+    if (/access_token=/.test(h)) {
+      const q = new URLSearchParams(h.slice(1));
+      pendingRecovery = { token: q.get('access_token'), type: q.get('type') };
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
     async function post(path, body) {
       try {
         const r = await fetch(url + path, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key }, body: JSON.stringify(body) });
@@ -26,8 +34,17 @@
       };
       return b;
     }
+    const ready = (async () => {
+      if (!pendingRecovery) return;
+      const r = await post('/auth/user', { token: pendingRecovery.token });
+      if (!r.user) return;
+      session = { access_token: pendingRecovery.token, user: r.user }; localStorage.setItem(SK, JSON.stringify(session));
+      setTimeout(() => authCbs.forEach(cb => cb(pendingRecovery.type === 'recovery' ? 'PASSWORD_RECOVERY' : 'SIGNED_IN', session)), 50);
+    })();
     const auth = {
-      async getSession() { return { data: { session } }; },
+      async getSession() { await ready; return { data: { session } }; },
+      async resetPasswordForEmail(email) { const r = await post('/auth/recover', { email }); return { data: {}, error: r.error || null }; },
+      async updateUser({ password }) { const r = await post('/auth/update', { token: session && session.access_token, password }); return { data: { user: session && session.user }, error: r.error || null }; },
       onAuthStateChange(cb) { authCbs.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
       async signInWithPassword({ email, password }) {
         const r = await post('/auth/login', { email, password });

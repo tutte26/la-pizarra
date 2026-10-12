@@ -12,6 +12,23 @@
   const listeners = new Set(), authListeners = new Set();
   const memo = new Map();
   let version = 0, ready = false, me = null, sb = null, connected = false, lastError = '', flushing = false;
+  let recovery = false, authNotice = '', lastAuthError = '';
+  // Enlace del correo para cambiar la contraseña (llega con #access_token=...&type=recovery o #error=...)
+  (function () {
+    const h = String(root.location.hash || '');
+    if (/type=recovery/.test(h)) recovery = true;
+    if (/error_code=|error=/.test(h) && !/^#\//.test(h)) authNotice = /expired/.test(h) ? 'El enlace del correo venció o ya se usó. Pide uno nuevo con «¿Olvidaste tu contraseña?».' : 'No se pudo abrir el enlace del correo. Pide uno nuevo con «¿Olvidaste tu contraseña?».';
+  })();
+  function authMessage(err) {
+    const m = String((err && (err.message || err.code)) || '');
+    if (/invalid login credentials|invalid_credentials/i.test(m)) return 'Correo o contraseña incorrectos. Si no la recuerdas, toca «¿Olvidaste tu contraseña?».';
+    if (/not confirmed/i.test(m)) return 'Tu correo todavía no está confirmado. Busca el correo de confirmación o pídele ayuda al administrador.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentar.';
+    if (/fetch|network|Failed|timeout/i.test(m) || !m) return 'Sin conexión con la base de datos. Revisa tu internet e intenta de nuevo.';
+    if (/should be at least|weak|password/i.test(m)) return 'La contraseña no es válida: usa al menos 8 caracteres.';
+    if (/same.*password|different from the old/i.test(m)) return 'La nueva contraseña debe ser distinta de la anterior.';
+    return 'No se pudo completar: ' + m;
+  }
   const OUTBOX = 'lp-outbox-v1', CACHE = 'lp-cache-v1';
   let outbox = {};
   try { outbox = JSON.parse(localStorage.getItem(OUTBOX) || '{}') || {}; } catch (e) { outbox = {}; }
@@ -251,8 +268,10 @@
     // ---------- Sesión ----------
     currentUser: () => me,
     login: async (email, pass) => {
-      const { data, error } = await sb.auth.signInWithPassword({ email: String(email).trim(), password: pass });
-      if (error || !data || !data.user) return null;
+      lastAuthError = '';
+      let res; try { res = await sb.auth.signInWithPassword({ email: String(email).trim(), password: pass }); } catch (e) { res = { error: e }; }
+      const { data, error } = res;
+      if (error || !data || !data.user) { lastAuthError = authMessage(error); return null; }
       await loadMe(data.user);
       return me;
     },
@@ -261,6 +280,19 @@
       if (error) return { ok: false, error: /registered|exists/i.test(error.message) ? 'Ese correo ya tiene una cuenta. Entra con tu contraseña.' : error.message };
       if (data && data.session) await loadMe(data.user);
       return { ok: true, needsConfirm: !(data && data.session) };
+    },
+    authError: () => lastAuthError,
+    authNotice: () => authNotice,
+    clearAuthNotice: () => { authNotice = ''; },
+    inRecovery: () => recovery && !!me,
+    resetPassword: async email => {
+      const { error } = await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: root.location.origin + root.location.pathname });
+      return error ? { ok: false, error: authMessage(error) } : { ok: true };
+    },
+    updatePassword: async pass => {
+      const { error } = await sb.auth.updateUser({ password: pass });
+      if (error) return { ok: false, error: authMessage(error) };
+      recovery = false; notifyAuth(); return { ok: true };
     },
     refreshUsers: async () => { if (me && me.role === 'admin') { await loadUsers(); bump(false); } },
     refreshMe: async () => { const { data } = await sb.auth.getSession(); await loadMe(data && data.session ? data.session.user : null); return me; },
@@ -299,7 +331,11 @@
   sb.auth.getSession().then(({ data }) => loadMe(data && data.session ? data.session.user : null)).catch(() => {
     try { me = JSON.parse(localStorage.getItem('lp-me') || 'null'); } catch (e) { me = null; } notifyAuth();
   });
-  sb.auth.onAuthStateChange((event, session) => { if (event === 'SIGNED_OUT') { me = null; notifyAuth(); } else if (event === 'SIGNED_IN' && session && (!me || me.id !== session.user.id)) loadMe(session.user); });
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') { recovery = true; if (session) loadMe(session.user).then(() => { root.location.hash = '#/acceso'; }); return; }
+    if (event === 'SIGNED_OUT') { me = null; recovery = false; notifyAuth(); } else if (event === 'SIGNED_IN' && session && (!me || me.id !== session.user.id)) loadMe(session.user);
+  });
+  if (authNotice || recovery) setTimeout(() => { if (!/^#\//.test(root.location.hash)) root.location.hash = '#/acceso'; }, recovery ? 1500 : 0);
   load();
   subscribe();
 })(window);

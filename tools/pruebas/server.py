@@ -85,8 +85,27 @@ def op(body):
         return {'data': None, 'error': None}
     return {'data': None, 'error': {'code': 'X', 'message': 'acción desconocida'}}
 
+LINKS = {}
 def auth(kind, body):
     email = (body.get('email') or '').lower()
+    if kind == 'recover':
+        u = USERS.get(email)
+        if u: tok = uuid.uuid4().hex; TOKENS[tok] = u['id']; LINKS[email] = tok
+        return {'error': None}
+    if kind == 'user':
+        uid = TOKENS.get(body.get('token'))
+        for em, u in USERS.items():
+            if u['id'] == uid: return {'user': {'id': uid, 'email': em}}
+        return {'error': {'message': 'invalid token'}}
+    if kind == 'update':
+        uid = TOKENS.get(body.get('token'))
+        if not uid: return {'error': {'message': 'Auth session missing!'}}
+        if len(body.get('password') or '') < 6: return {'error': {'message': 'Password should be at least 6 characters.'}}
+        for u in USERS.values():
+            if u['id'] == uid:
+                if u['pass'] == body['password']: return {'error': {'message': 'New password should be different from the old password.'}}
+                u['pass'] = body['password']
+        return {'error': None}
     if kind == 'signup':
         if email in USERS: return {'error': {'message': 'User already registered'}}
         uid = str(uuid.uuid4()); USERS[email] = {'id': uid, 'pass': body['password'], 'name': body.get('name')}
@@ -110,6 +129,10 @@ class H(SimpleHTTPRequestHandler):
         if self.path.startswith('/js/config.js'):
             b = ("window.LP_CONFIG = { supabaseUrl: 'http://localhost:%d/mock', supabaseKey: 'anon-publica-de-prueba' };" % PORT).encode()
             self.send_response(200); self.send_header('Content-Type', 'application/javascript'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+        if self.path.startswith('/mock/lastlink'):
+            from urllib.parse import urlparse, parse_qs
+            em = parse_qs(urlparse(self.path).query).get('email', [''])[0].lower()
+            return self.send_json({'token': LINKS.get(em)})
         if self.path.startswith('/mock/stats'):
             with LOCK:
                 return self.send_json({'stats': STATS, 'games': {k: {'status': v['data'].get('status'), 'events': len(v['data'].get('events') or []), 'champ': v['champ_id'], 'cat': v['cat_id']} for k, v in DB['games'].items() if v['data'].get('status') != 'final'},
