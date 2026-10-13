@@ -1,0 +1,34 @@
+name: Importar LVBP (rosters, estadísticas y calendario)
+on:
+  schedule:
+    - cron: '0 9 * * *'   # 5:00 am en Venezuela, todos los días
+  workflow_dispatch: {}   # botón «Run workflow» para correrla cuando quieras
+  push:
+    branches: [main]
+    paths: ['tools/importar/**', '.github/workflows/importar.yml']
+permissions:
+  contents: write
+concurrency:
+  group: importar
+  cancel-in-progress: false
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Importar desde MLB a La Pizarra
+        env:
+          LP_IMPORT_PASSWORD: ${{ secrets.LP_IMPORT_PASSWORD }}
+          DRY_RUN: '1'
+        run: node tools/importar/importar.mjs
+      - name: Guardar el registro de la corrida (rama registro-importador)
+        if: always()
+        run: |
+          cd registro || exit 0
+          git init -q -b registro-importador
+          git config user.name "importador"; git config user.email "importador@users.noreply.github.com"
+          git add -A && git commit -qm "registro $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" registro-importador
