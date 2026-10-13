@@ -1,4 +1,5 @@
 // La Pizarra — importador diario de la LVBP desde el sistema público de estadísticas de MLB (statsapi.mlb.com).
+// (Corre a las 2:00 am y a las 4:00 pm; también con «Run workflow» en GitHub → Actions, o al cambiar este archivo.)
 // Lo corre una tarea de GitHub cada día. Hace tres cosas:
 //   1) Rosters: agrega o actualiza a los peloteros activos de los 8 equipos (número, posición, batea/lanza).
 //   2) Estadísticas de temporada para la transmisión: guarda en cada pelotero sus totales (player.ext).
