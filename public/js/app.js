@@ -434,9 +434,12 @@
     let h = `<a class="link" href="${href.champ(c.id, cat.id, 'equipos')}">← ${esc(c.short)} · ${esc(cat.name)}</a>
     <section class="profile">${crest(t)}<div style="flex:1;min-width:200px"><div class="eyebrow">${esc(cat.name)} · Grupo ${esc(t.group)}</div><h1>${esc(t.name)}</h1><div class="facts"><span>Récord <b>${r ? r.JG + '-' + r.JP : '0-0'}</b></span><span>AVE <b>${r ? E.fmtAvg(r.AVE) : '—'}</b></span><span>Carreras <b>${r ? r.CA + '-' + r.CP : '—'}</b></span><span>Manager <b>${esc(t.manager)}</b></span></div></div></section>
     <section class="stack"><div class="section-head"><h2>Roster</h2></div>
-    <div class="tbl"><table class="data"><thead><tr><th class="l">#</th><th class="l sticky">Pelotero</th><th class="l">Pos</th><th class="c">B/L</th><th>JJ</th><th>AVE</th><th>HR</th><th>CI</th><th>EFE</th><th>IP</th><th>SO</th></tr></thead><tbody>
-    ${players.map(p => { const b = agg.bat[p.id], x = agg.pit[p.id]; return `<tr><td class="l rk">${p.num}</td><td class="l sticky">${pLink(p.id)}</td><td class="l">${esc(p.pos)}</td><td class="c">${p.bats}/${p.throws}</td><td>${Math.max(b ? b.G : 0, x ? x.G : 0)}</td><td>${b ? E.fmtAvg(E.batRates(b).AVG) : '—'}</td><td>${b ? b.HR : '—'}</td><td>${b ? b.RBI : '—'}</td><td>${x ? E.fmt2(E.pitRates(x, cat.eraBase).ERA) : '—'}</td><td>${x ? E.fmtIP(x.OUTS) : '—'}</td><td>${x ? x.SO : '—'}</td></tr>`; }).join('')}
-    </tbody></table></div><p class="legend">B/L: batea / lanza (D derecha, Z zurdo, A ambas manos).</p></section>
+    ${E.rosterGroups(players).map(gr => { const pit = gr.key === 'p'; return `<h3 class="roster-sec">${esc(gr.label)} <span>${gr.list.length}</span></h3><div class="tbl"><table class="data"><thead><tr><th class="l">#</th><th class="l sticky">Pelotero</th>${pit ? '' : '<th class="l">Pos</th>'}<th class="c">B/L</th><th>JJ</th>${pit ? '<th>G-P</th><th>EFE</th><th>IP</th><th>SO</th><th>BB</th>' : '<th>VB</th><th>H</th><th>AVE</th><th>HR</th><th>CI</th>'}</tr></thead><tbody>
+    ${gr.list.map(p => { const b = agg.bat[p.id], x = agg.pit[p.id]; const jj = Math.max(b ? b.G : 0, x ? x.G : 0); return pit
+      ? `<tr><td class="l rk">${esc(p.num)}</td><td class="l sticky">${pLink(p.id)}</td><td class="c">${p.bats}/${p.throws}</td><td>${jj}</td><td>${x ? x.W + '-' + x.L : '—'}</td><td>${x ? E.fmt2(E.pitRates(x, cat.eraBase).ERA) : '—'}</td><td>${x ? E.fmtIP(x.OUTS) : '—'}</td><td>${x ? x.SO : '—'}</td><td>${x ? x.BB : '—'}</td></tr>`
+      : `<tr><td class="l rk">${esc(p.num)}</td><td class="l sticky">${pLink(p.id)}</td><td class="l">${esc(p.pos)}</td><td class="c">${p.bats}/${p.throws}</td><td>${jj}</td><td>${b ? b.AB : '—'}</td><td>${b ? b.H : '—'}</td><td>${b ? E.fmtAvg(E.batRates(b).AVG) : '—'}</td><td>${b ? b.HR : '—'}</td><td>${b ? b.RBI : '—'}</td></tr>`; }).join('')}
+    </tbody></table></div>`; }).join('')}
+    <p class="legend">B/L: batea / lanza (D derecha, Z zurdo, A ambas manos).</p></section>
     <section class="stack"><div class="section-head"><h2>Juegos</h2></div><div class="card results" style="padding:0">${games.map(resultRow).join('')}</div></section>`;
     return h;
   }

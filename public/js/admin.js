@@ -1,6 +1,7 @@
 /* La Pizarra — administración (etapa 3).
    Campeonatos y reglas por categoría, equipos y rosters, calendario y usuarios con permisos. */
 (function () {
+  const E = window.LP.engine;
   'use strict';
   const S = window.LP.store;
   const U = () => window.LP.ui;
@@ -127,7 +128,7 @@
       </div><div class="row" style="justify-content:flex-end">${!isNew && !gamesOf(c.id, k.id).some(g => g.away === t.id || g.home === t.id) ? `<button class="btn sm ${ad.armed === 'team' ? 'primary' : ''}" data-ad="team-del">${ad.armed === 'team' ? 'Toca otra vez para eliminar' : 'Eliminar equipo'}</button>` : ''}<button class="btn" data-ad="team-cancel">Volver</button><button class="btn primary" data-ad="team-save">Guardar equipo</button></div></section>
       ${isNew ? '<p class="muted">Guarda el equipo para agregar su roster.</p>' : `<section class="card stack"><div class="eyebrow">Roster (${roster.filter(p => !p.inactive).length} activos)</div>
         ${roster.some(p => p.provisional) ? `<div class="notice-bar"><span><b>${roster.filter(p => p.provisional).length} peloteros provisionales</b> (de prueba).</span><button class="btn sm ${ad.armed === 'prov' ? 'primary' : ''}" data-ad="prov-del">${ad.armed === 'prov' ? 'Toca otra vez para borrarlos' : 'Quitar provisionales'}</button></div>` : ''}
-        ${roster.length ? `<div class="tbl"><table class="data"><thead><tr><th class="l">#</th><th class="l">Nombre</th><th class="l">Pos</th><th class="c">B/L</th><th class="l"></th></tr></thead><tbody>${roster.map(prow).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Sin peloteros todavía.</p>'}
+        ${roster.length ? `<div class="tbl"><table class="data"><thead><tr><th class="l">#</th><th class="l">Nombre</th><th class="l">Pos</th><th class="c">B/L</th><th class="l"></th></tr></thead><tbody>${E.rosterGroups(roster.filter(p => !p.inactive)).concat(roster.some(p => p.inactive) ? [{ key: 'baja', label: 'De baja', list: roster.filter(p => p.inactive) }] : []).map(gr => `<tr class="grp-row"><td colspan="5">${esc(gr.label)} · ${gr.list.length}</td></tr>` + gr.list.map(prow).join('')).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Sin peloteros todavía.</p>'}
         <details class="roster-box" ${roster.length ? '' : 'open'}><summary>Agregar peloteros (pegar lista)</summary><p class="legend" style="margin:6px 0">Una línea por pelotero: número, nombre, posición y batea/lanza. Ej.: <b>13 Salvador Pérez C D/D</b>.</p><textarea class="input" rows="6" id="adPaste" data-adpaste="1">${esc(ad.paste)}</textarea><div class="row" style="margin-top:8px"><button class="btn sm navy" data-ad="roster-add">Agregar al roster</button></div></details>
         <p class="legend" style="margin:0">Un pelotero que ya jugó no se borra: se marca «de baja» para que no aparezca en los lineups, y sus estadísticas se conservan.</p></section>`}`;
   }

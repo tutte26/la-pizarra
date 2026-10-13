@@ -210,7 +210,9 @@
     const stp = setupState(g), cat = catOf(g);
     const sideCard = side => {
       const T = S.team(g[side]); const roster = T.players.map(id => S.player(id)).filter(p => p && (!p.inactive || stp.lineups[side].some(x => x.p === p.id) || stp.pitchers[side] === p.id));
-      const opts = sel => `<option value="" ${sel ? '' : 'selected'}>— Escoge —</option>` + roster.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${p.num !== '' ? '#' + p.num + ' ' : ''}${esc(p.name)} (${esc(p.pos)})</option>`).join('');
+      const opt = (p, sel) => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${p.num !== '' ? '#' + p.num + ' ' : ''}${esc(p.name)} (${esc(p.pos)})</option>`;
+      const groups = E.rosterGroups(roster);
+      const opts = (sel, pitFirst) => `<option value="" ${sel ? '' : 'selected'}>— Escoge —</option>` + (pitFirst ? groups.slice().sort((a, b) => (b.key === 'p') - (a.key === 'p')) : groups).map(gr => `<optgroup label="${esc(gr.label)}">${gr.list.map(p => opt(p, sel)).join('')}</optgroup>`).join('');
       const pasteBox = `<details class="roster-box" ${roster.length < 10 ? 'open' : ''}><summary>${roster.length ? `Roster: ${roster.length} peloteros · agregar más` : 'Este equipo no tiene roster: pégalo aquí'}</summary>
         <p class="legend" style="margin:6px 0">Una línea por pelotero: número, nombre, posición y, si quieres, batea/lanza. Ej.: <b>13 Salvador Pérez C D/D</b>. Si pegas primero el lineup en orden (con DH para el bateador designado) y después los pitchers, el orden al bate se arma solo. Puedes copiar desde Excel o WhatsApp.</p>
         <textarea class="input" rows="6" data-paste="${side}" placeholder="13 Salvador Pérez C D/D\n27 José Altuve 2B D/D\n58 Pablo López P D/D">${esc(stp.paste[side])}</textarea>
@@ -218,7 +220,7 @@
       return `<section class="card stack"><div class="row">${U().crest(T, 'sm')}<h3 style="font-size:22px">${esc(T.name)}</h3><span class="muted">${side === 'away' ? 'Visitante · batea primero' : 'Home club'}</span></div>${pasteBox}
         <div class="lineup-grid">${stp.lineups[side].map((x, i) => `<div class="slot"><b>${i + 1}</b><select class="input" data-ls="${side}|${i}|p" aria-label="Turno ${i + 1}">${opts(x.p)}</select><select class="input" data-ls="${side}|${i}|pos" aria-label="Posición del turno ${i + 1}">${POS_LIST.filter(p => (p !== 'BA' || HIT(cat) === 'ba') && (p !== 'DH' || HIT(cat) === 'dh') || p === x.pos).map(p => `<option ${p === x.pos ? 'selected' : ''}>${p}</option>`).join('')}</select></div>`).join('')}</div>
         <div class="row"><button class="btn sm" data-sc="addslot" data-side="${side}">+ Bateador</button>${stp.lineups[side].length > (HIT(cat) === 'ba' ? 10 : 9) ? `<button class="btn sm" data-sc="rmslot" data-side="${side}">Quitar el último</button>` : ''}</div>
-        <div class="field-row"><label for="sp-${side}">Lanzador abridor</label><select class="input" id="sp-${side}" data-pitcher="${side}">${opts(stp.pitchers[side])}</select></div></section>`;
+        <div class="field-row"><label for="sp-${side}">Lanzador abridor</label><select class="input" id="sp-${side}" data-pitcher="${side}">${opts(stp.pitchers[side], true)}</select></div></section>`;
     };
     const m = stp.meta;
     const probs = lineupProblems(g, 'away', stp).concat(lineupProblems(g, 'home', stp));
