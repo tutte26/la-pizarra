@@ -155,14 +155,16 @@ async function syncCalendar(games, j) {
       while (games.some(x => x.id === g.id)) g.id += 'b';
       games.push(g); changed.set(g.id, g); log.games.added++; continue;
     }
+    const untouched = g.status === 'scheduled' && !(g.events || []).length && !g.lineups;
+    // Un juego que ya empezó o tiene lineups NO se toca nunca (lo está manejando un anotador)
+    if (!untouched) { log.games.skipped++; continue; }
     const before = JSON.stringify(g);
     if (!g.mlbPk) { g.mlbPk = m.gamePk; log.games.linked++; }
-    const untouched = g.status === 'scheduled' && !(g.events || []).length && !g.lineups;
-    if (untouched) {
+    {
       const t = m.status.startTimeTBD ? g.time : when.time;
       if (g.date !== day || g.time !== t) { log.games.moved.push(`${g.num}: ${g.date} ${g.time} -> ${day} ${t}`); g.date = day; g.time = t; }
       if (m.status.detailedState === 'Postponed') g.postponed = true; else delete g.postponed;
-    } else log.games.skipped++;
+    }
     if (JSON.stringify(g) !== before) { g.updatedAt = Date.now(); changed.set(g.id, g); }
   }
   return [...changed.values()];

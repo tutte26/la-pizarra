@@ -22,7 +22,6 @@ jobs:
       - name: Importar desde MLB a La Pizarra
         env:
           LP_IMPORT_PASSWORD: ${{ secrets.LP_IMPORT_PASSWORD }}
-          DRY_RUN: '1'
         run: node tools/importar/importar.mjs
       - name: Guardar el registro de la corrida (rama registro-importador)
         if: always()
