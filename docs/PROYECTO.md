@@ -72,6 +72,17 @@ Reglas de cada categoría (configurables en Administración): innings, bateador 
 - `tools/pruebas/prueba-en-linea.py`: modo en línea completo contra un Supabase simulado (ver `tools/pruebas/LEEME.md`).
 - Motor: `node tools/gen-demo.js` simula ~100 juegos y verifica el cuadre de todos los box scores.
 
+## Importador diario (LVBP desde MLB)
+
+`tools/importar/importar.mjs`, corrido por `.github/workflows/importar.yml` todos los días a las 5:00 am (Venezuela), con el botón «Run workflow» en GitHub → Actions, y cuando cambia el importador. Lee el sistema público de estadísticas de MLB (statsapi.mlb.com, sportId 17, liga 135) y escribe en Supabase como el usuario **Importador** (`jmarvalvargas+importador@gmail.com`, rol anotador con acceso LVBP; contraseña en el secreto `LP_IMPORT_PASSWORD`; nunca la clave secreta).
+
+- **Rosters:** peloteros activos de los 8 equipos (MLB 692 ZUL, 693 LAR, 694 ANZ, 695 CAR, 696 MAG, 697 MAR, 698 LAG, 699 ARA). Empareja por `mlb` o por nombre sin acentos; nunca toca peloteros `provisional`. Quien sale del roster activo queda «de baja».
+- **Estadísticas de temporada** en `player.ext` = `{ mlb, asOf, bat: {G, AB, H, HR, RBI, ...}, pit: {OUTS, ER, ERA, W, L, SV, ...} }`. `asOf` es el primer día que NO está incluido en esos totales. `LP.store.season(pid)` (y `LP.engine.seasonLine`) suma `ext` + lo anotado en La Pizarra desde `asOf` (incluido el juego en curso). Si el equipo está jugando cuando corre, no se tocan sus estadísticas.
+- **Calendario:** crea los juegos que falten (`mlbPk`), corrige fecha y hora de los que no han empezado. **Nunca escribe en un juego con jugadas o lineup.**
+- Registro de cada corrida: rama `registro-importador`, archivo `ultimo.json`.
+- Prueba sin internet: `FIXTURES=<carpeta> node tools/importar/importar.mjs` (archivos schedule.json, roster<id>.json, db-*.json). `DRY_RUN=1` no escribe.
+- Pendiente (fase 2): convertir el jugada a jugada de MLB (`/api/v1.1/game/{pk}/feed/live`) en eventos de La Pizarra para los juegos sin Caribes, verificados con el cuadre 9.03(c).
+
 ## Gráficos para transmisión
 
 `#/tv/<juego>` (completo), `#/tv/<juego>/marcador`, `#/tv/<juego>/pizarra`: fondo transparente, 1920 × 1080, para OBS/vMix.
