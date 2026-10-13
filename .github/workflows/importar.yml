@@ -1,7 +1,8 @@
 name: Importar LVBP (rosters, estadísticas y calendario)
 on:
   schedule:
-    - cron: '0 9 * * *'   # 5:00 am en Venezuela, todos los días
+    - cron: '0 6 * * *'   # 2:00 am en Venezuela: ya terminaron los juegos del día anterior
+    - cron: '0 20 * * *'  # 4:00 pm en Venezuela: rosters y horarios al día antes de los juegos
   workflow_dispatch: {}   # botón «Run workflow» para correrla cuando quieras
   push:
     branches: [main]
