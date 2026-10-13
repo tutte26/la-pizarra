@@ -45,7 +45,7 @@
   }
 
   // ---------- Campeonatos ----------
-  const newCat = () => ({ id: 'cat-' + Date.now().toString(36), name: '', ages: '', innings: 9, dh: true, mercy: [], extra: { from: 10, bases: [2] }, qual: { pa: 2.7, ip: 1.0 }, eraBase: 9, pitchLimit: 0, groups: ['A'] });
+  const newCat = () => ({ id: 'cat-' + Date.now().toString(36), name: '', ages: '', innings: 9, hitter: 'dh', dh: true, mercy: [], extra: { from: 10, bases: [2] }, qual: { pa: 2.7, ip: 1.0 }, eraBase: 9, pitchLimit: 0, groups: ['A'] });
   function tabChamps() {
     if (ad.edit) return champEditor();
     const champs = S.champs();
@@ -71,7 +71,7 @@
           <div class="field-row"><label for="k${i}pa">Apariciones por juego para clasificar</label><input class="input" id="k${i}pa" inputmode="decimal" value="${esc(String(k.qual.pa).replace('.', ','))}"></div>
           <div class="field-row"><label for="k${i}ip">Innings por juego para clasificar (pitchers)</label><input class="input" id="k${i}ip" inputmode="decimal" value="${esc(String(k.qual.ip).replace('.', ','))}"></div>
         </div>
-        <label class="check"><input type="checkbox" id="k${i}dh" ${k.dh ? 'checked' : ''}> Juega con bateador asignado (BA)</label>
+        <div class="field-row"><label for="k${i}hit">Bateador extra</label><select class="input" id="k${i}hit">${[['dh', 'Bateador designado (DH): batea por el lanzador, el lanzador no batea · 9 en el orden'], ['ba', 'Bateador asignado (BA): un bateador más y el lanzador también batea · 10 en el orden'], ['none', 'Ninguno: el lanzador batea · 9 en el orden']].map(([v, l]) => `<option value="${v}" ${LP.engine.hitter(k) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <div class="stack" style="gap:6px"><b style="font-size:14px">Nocaut (regla de carreras)</b>${[0, 1].map(j => `<div class="row"><span class="muted" style="font-size:14px">Diferencia de</span><input class="input sm-input" id="k${i}md${j}" inputmode="numeric" value="${esc(m[j] ? m[j].diff : '')}" placeholder="—"><span class="muted" style="font-size:14px">carreras después del inning</span><input class="input sm-input" id="k${i}ma${j}" inputmode="numeric" value="${esc(m[j] ? m[j].after : '')}" placeholder="—"></div>`).join('')}<span class="legend">Deja en blanco si la categoría no tiene nocaut.</span></div>
         <div class="stack" style="gap:6px"><b style="font-size:14px">Extra innings</b><div class="row"><span class="muted" style="font-size:14px">Desde el inning</span><input class="input sm-input" id="k${i}xf" inputmode="numeric" value="${esc(k.extra.from)}"><span class="muted" style="font-size:14px">colocar corredor en</span>${[1, 2, 3].map(b => `<label class="check"><input type="checkbox" id="k${i}xb${b}" ${k.extra.bases.includes(b) ? 'checked' : ''}> ${['', '1B', '2B', '3B'][b]}</label>`).join('')}</div><span class="legend">Sin bases marcadas, los extra innings se juegan sin corredores colocados.</span></div>
       </section>`;
@@ -94,7 +94,7 @@
     c.name = val('cName'); c.short = val('cShort') || c.name; c.season = val('cSeason'); c.phase = val('cPhase'); c.org = val('cOrg'); c.color = val('cColor') || '#0b1d42'; c.status = val('cStatus');
     c.categories = c.categories.map((k, i) => {
       const mercy = [0, 1].map(j => ({ diff: parseInt(val(`k${i}md${j}`), 10), after: parseInt(val(`k${i}ma${j}`), 10) })).filter(x => x.diff > 0 && x.after > 0);
-      return { ...k, name: val(`k${i}name`), ages: val(`k${i}ages`), innings: parseInt(val(`k${i}inn`), 10) || 9, groups: val(`k${i}groups`).split(',').map(x => x.trim().toUpperCase()).filter(Boolean), pitchLimit: parseInt(val(`k${i}pl`), 10) || 0, eraBase: parseInt(val(`k${i}era`), 10) || 9, qual: { pa: num(`k${i}pa`, 2.7), ip: num(`k${i}ip`, 1) }, dh: checked(`k${i}dh`), mercy, extra: { from: parseInt(val(`k${i}xf`), 10) || 10, bases: [1, 2, 3].filter(b => checked(`k${i}xb${b}`)) } };
+      return { ...k, name: val(`k${i}name`), ages: val(`k${i}ages`), innings: parseInt(val(`k${i}inn`), 10) || 9, groups: val(`k${i}groups`).split(',').map(x => x.trim().toUpperCase()).filter(Boolean), pitchLimit: parseInt(val(`k${i}pl`), 10) || 0, eraBase: parseInt(val(`k${i}era`), 10) || 9, qual: { pa: num(`k${i}pa`, 2.7), ip: num(`k${i}ip`, 1) }, hitter: val(`k${i}hit`) || 'dh', dh: (val(`k${i}hit`) || 'dh') === 'dh', mercy, extra: { from: parseInt(val(`k${i}xf`), 10) || 10, bases: [1, 2, 3].filter(b => checked(`k${i}xb${b}`)) } };
     });
     c.categories.forEach(k => { if (!k.groups.length) k.groups = ['A']; });
   }

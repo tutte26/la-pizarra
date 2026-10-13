@@ -43,7 +43,7 @@ Un juego guarda su lista de **eventos**; todo (marcador, box score, estadística
 - `{t:'tie', bases}` corredores colocados en extra innings (Regla 7.01 b, configurable por categoría).
 - `{t:'note', text}` comentario (inicio del juego).
 
-Otros campos del juego: `lineups` (`{away:[{p,pos}], home:[...]}`, `BA` = bateador asignado), `pitchers`, `status` (scheduled/live/final), `meta` (hora, árbitros, anotadores), `news` (crónica), `decOverride` (ganador/perdedor/salvado manual), `audit` (registro de cambios), `endReason`.
+Otros campos del juego: `lineups` (`{away:[{p,pos}], home:[...]}`; `DH` = bateador designado, batea por el lanzador; `BA` = bateador asignado, un bateador más con el lanzador también bateando: 10 en el orden), `pitchers`, `status` (scheduled/live/final), `meta` (hora, árbitros, anotadores), `news` (crónica), `decOverride` (ganador/perdedor/salvado manual), `audit` (registro de cambios), `endReason`.
 
 ## Reglas implementadas (Reglas Oficiales de Béisbol 2026)
 
@@ -55,7 +55,7 @@ Otros campos del juego: `lineups` (`{away:[{p,pos}], home:[...]}`, `BA` = batead
 - 9.03(c) cuadre del box score (se verifica en cada jugada; incluye corredores colocados).
 - 9.21 porcentajes; 9.22 mínimos para clasificar (configurables por categoría).
 
-Reglas de cada categoría (configurables en Administración): innings, bateador asignado, nocaut (hasta dos reglas), extra innings (desde qué inning y en qué bases), límite de lanzamientos, base de la efectividad, grupos, mínimos para clasificar. Pendiente: valores oficiales de Criollitos de Venezuela y de la Federación Venezolana de Béisbol (el dueño conseguirá los PDF).
+Reglas de cada categoría (configurables en Administración): innings, bateador extra (`hitter`: `dh` designado / `ba` asignado / `none`; las categorías viejas con `dh: true` cuentan como `dh`), nocaut (hasta dos reglas), extra innings (desde qué inning y en qué bases), límite de lanzamientos, base de la efectividad, grupos, mínimos para clasificar. Pendiente: valores oficiales de Criollitos de Venezuela y de la Federación Venezolana de Béisbol (el dueño conseguirá los PDF).
 
 ## Capa de datos (misma interfaz en los dos modos)
 

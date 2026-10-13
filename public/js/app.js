@@ -147,7 +147,7 @@
   function rulesLine(cat) {
     const m = cat.mercy.map(x => `${x.diff} carreras después del ${x.after}°`).join(' o ');
     const ex = cat.extra.bases.map(b => ['', '1B', '2B', '3B'][b]).join(' y ');
-    return `${cat.innings} innings${m ? ' · Nocaut: ' + m : ' · Sin nocaut'} · Extra innings: corredor${cat.extra.bases.length > 1 ? 'es' : ''} en ${ex} desde el ${cat.extra.from}°${cat.dh ? ' · Con bateador asignado' : ''}${cat.pitchLimit ? ' · Límite de ' + cat.pitchLimit + ' lanzamientos' : ''}`;
+    return `${cat.innings} innings${m ? ' · Nocaut: ' + m : ' · Sin nocaut'} · Extra innings: corredor${cat.extra.bases.length > 1 ? 'es' : ''} en ${ex} desde el ${cat.extra.from}°${{ dh: ' · Con bateador designado (DH)', ba: ' · Con bateador asignado (BA)', none: ' · Sin bateador extra' }[E.hitter(cat)]}${cat.pitchLimit ? ' · Límite de ' + cat.pitchLimit + ' lanzamientos' : ''}`;
   }
   function viewChamp() {
     const c = S.champ(route.champ), cat = S.cat(route.champ, route.cat);
@@ -370,7 +370,7 @@
         return sa - sb || (st.subsOf[a] ? 1 : 0) - (st.subsOf[b] ? 1 : 0);
       });
       const tot = { AB: 0, R: 0, H: 0, RBI: 0, BB: 0, SO: 0 };
-      const posOf = p => { const s0 = (g.lineups[side] || []).find(x => x.p === p); const cur = st.lineup[side].find(x => x.p === p); return (s0 && s0.pos) || (cur && cur.pos) || (st.subsOf[p] ? (st.subsOf[p].k === 'bat' ? 'BE' : st.subsOf[p].k === 'run' ? 'CE' : '') : ''); };
+      const posOf = p => { const s0 = (g.lineups[side] || []).find(x => x.p === p); const cur = st.lineup[side].find(x => x.p === p); return E.posLabel((s0 && s0.pos) || (cur && cur.pos), cat) || (st.subsOf[p] ? (st.subsOf[p].k === 'bat' ? 'BE' : st.subsOf[p].k === 'run' ? 'CE' : '') : ''); };
       h += `<div class="box-team">${crest(T, 'sm')}<h3>${esc(T.name)}</h3></div>
       <div class="tbl"><table class="data"><thead><tr><th class="l sticky">Bateador</th><th class="l">Pos</th><th>VB</th><th>CA</th><th>HC</th><th>CI</th><th>BB</th><th>SO</th><th>AVE</th></tr></thead><tbody>
       ${order.map(p => { const b = st.bat[p] || E.emptyBat(); Object.keys(tot).forEach(k => tot[k] += b[k]); const s0 = agg.bat[p]; const sub = st.subsOf[p];
@@ -406,7 +406,7 @@
     const ra = S.teamRecord(A.id), rh = S.teamRecord(H.id);
     const line = (t, r) => `<div class="card stack"><div class="row">${crest(t)}<div><h3 style="font-size:22px">${esc(t.name)}</h3><span class="muted">Récord ${r ? r.JG + '-' + r.JP : '0-0'} · Racha ${r && r.RACHA ? r.RACHA : '—'} · Manager ${esc(t.manager)}</span></div></div><a class="link" href="${href.team(t.id)}">Ver roster y estadísticas →</a></div>`;
     return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${line(A, ra)}${line(H, rh)}</div>
-    <div class="card"><div class="tech"><div><span>Fecha</span><b>${esc(fmtDateLong(g.date))}</b></div><div><span>Hora</span><b>${esc(fmtTime(g.time))}</b></div><div><span>Estadio</span><b>${esc(g.stadium)}</b></div><div><span>Reglas</span><b>${esc(cat.innings)} innings${cat.dh ? ', con bateador asignado' : ''}</b></div></div></div>`;
+    <div class="card"><div class="tech"><div><span>Fecha</span><b>${esc(fmtDateLong(g.date))}</b></div><div><span>Hora</span><b>${esc(fmtTime(g.time))}</b></div><div><span>Estadio</span><b>${esc(g.stadium)}</b></div><div><span>Reglas</span><b>${esc(cat.innings)} innings${{ dh: ', con bateador designado (DH)', ba: ', con bateador asignado (BA)', none: '' }[E.hitter(cat)]}</b></div></div></div>`;
   }
 
   // ---------- Gráficos para la transmisión ----------
