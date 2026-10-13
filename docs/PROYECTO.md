@@ -81,7 +81,8 @@ Reglas de cada categoría (configurables en Administración): innings, bateador 
 - **Calendario:** crea los juegos que falten (`mlbPk`), corrige fecha y hora de los que no han empezado. **Nunca escribe en un juego con jugadas o lineup.**
 - Registro de cada corrida: rama `registro-importador`, archivo `ultimo.json`.
 - Prueba sin internet: `FIXTURES=<carpeta> node tools/importar/importar.mjs` (archivos schedule.json, roster<id>.json, db-*.json). `DRY_RUN=1` no escribe.
-- Pendiente (fase 2): convertir el jugada a jugada de MLB (`/api/v1.1/game/{pk}/feed/live`) en eventos de La Pizarra para los juegos sin Caribes, verificados con el cuadre 9.03(c).
+- **Resultados (fase 2):** `tools/importar/convertir.mjs` convierte el jugada a jugada de MLB (`/api/v1.1/game/{pk}/feed/live`) en eventos de La Pizarra, lanzamiento por lanzamiento, con créditos de fildeo exactos (`ev.cr`), orden real de los outs (`m.on`), bateador que llegó a 1B (`m.safe1`) y errores en fouls (`rn` `EF`). Solo para juegos finales **sin Caribes** que sigan intactos. `verify()` reproduce el juego con el motor y lo compara con el box score oficial (carreras, hits, cada bateador y lanzador, cuadre 9.03 c, jugadas válidas): si algo no cuadra, el juego no se importa y queda en el registro. Probado con 135 juegos (134 de la temporada 2025-26): todos cuadran. `node tools/importar/probar.mjs <carpeta>` para repetir la prueba.
+- Reglas agregadas al motor por esto (también sirven al anotar a mano): 5.08(a) la carrera cuenta si el bateador ya llegó a 1B; sin fuerza después de que el bateador es out; 7.01(b) la carrera del corredor colocado se le carga al lanzador; 9.16(h) base por bolas con relevo en conteo de bolas.
 
 ## Gráficos para transmisión
 
