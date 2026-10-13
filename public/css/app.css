@@ -541,3 +541,7 @@ body.tv main { padding: 0; }
 .sync-chip.ok { background: var(--ok-soft); color: var(--ok); }
 .sync-chip.wait { background: var(--warn-soft); color: var(--warn); }
 .sync-chip.err { background: var(--red-soft); color: var(--red); }
+/* Roster por secciones */
+.roster-sec { font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--heading); margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+.roster-sec span { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; letter-spacing: 0; }
+table.data tr.grp-row td { text-align: left; font-family: var(--font-display); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--red); background: var(--paper); padding: 10px 9px 6px; }

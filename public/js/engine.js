@@ -654,7 +654,15 @@
     if (d.W) { const p = st.pit[d.W]; t += ` La victoria fue para ${names(d.W)} (${fmtIP(p.OUTS)} IP, ${p.SO} SO)${d.S ? ' y ' + names(d.S) + ' se apuntó el salvado' : ''}${d.L ? '; ' + names(d.L) + ' cargó con la derrota' : ''}.`; }
     return t;
   }
-  const api = { hitter, posLabel, seasonLine, boardInnings, chronicle, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
+  // Roster por secciones: Outfielders, Infielders (con catchers), Lanzadores y Utility
+  const ROSTER_GROUPS = [['of', 'Outfielders'], ['if', 'Infielders'], ['p', 'Lanzadores'], ['ut', 'Utility']];
+  const POS_ORDER = { LF: 1, CF: 2, RF: 3, OF: 4, C: 1, '1B': 2, '2B': 3, '3B': 4, SS: 5, IF: 6, P: 1 };
+  const rosterGroup = pos => (pos === 'P' ? 'p' : ['LF', 'CF', 'RF', 'OF'].includes(pos) ? 'of' : ['C', '1B', '2B', '3B', 'SS', 'IF'].includes(pos) ? 'if' : 'ut');
+  function rosterGroups(players) {
+    const last = n => String(n || '').split(' ').slice(1).join(' ') || String(n || '');
+    return ROSTER_GROUPS.map(([key, label]) => ({ key, label, list: players.filter(p => rosterGroup(p.pos) === key).sort((a, b) => (POS_ORDER[a.pos] || 9) - (POS_ORDER[b.pos] || 9) || last(a.name).localeCompare(last(b.name), 'es')) })).filter(g => g.list.length);
+  }
+  const api = { hitter, posLabel, seasonLine, boardInnings, chronicle, rosterGroup, rosterGroups, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LP = root.LP || {}; root.LP.engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
