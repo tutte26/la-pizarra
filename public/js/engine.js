@@ -54,7 +54,7 @@
   };
   const RUNNER_EVENTS = {
     SB: 'Base robada', CS: 'Out robando', WP: 'Wild pitch', PB: 'Passed ball', BK: 'Balk',
-    PO: 'Out en pisicorre', DI: 'Avanza por indiferencia defensiva', E: 'Avanza por error', OUT: 'Out en jugada de fildeo',
+    PO: 'Out en pisicorre', DI: 'Avanza por indiferencia defensiva', E: 'Avanza por error', OUT: 'Out en jugada de fildeo', EF: 'Error en un foul',
   };
   const PITCH = { B: 'Bola', S: 'Strike tirándole', C: 'Strike cantado', F: 'Foul', X: 'En juego', H: 'Golpeado' };
 
@@ -117,9 +117,22 @@
   }
 
   // Crédito de fildeo a partir de la secuencia (6-4-3, F8, L6-3...)
-  function creditFielding(s, team, fs, outs, errs, isK) {
+  function creditFielding(s, team, fs, outs, errs, isK, cr) {
     const map = defenseMap(s, team);
     const pid = n => map[n];
+    // Créditos exactos (juegos importados): cr = { po: [posiciones], a: [posiciones] }
+    if (cr && (cr.po || cr.a)) {
+      (cr.po || []).forEach(n => { if (pid(n)) F(s, pid(n)).PO++; });
+      [...new Set(cr.a || [])].forEach(n => { if (pid(n)) F(s, pid(n)).A++; });
+      if (outs >= 2) {
+        const all = [...new Set((cr.a || []).concat(cr.po || []))];
+        all.forEach(n => { if (pid(n)) F(s, pid(n)).DP++; });
+        const first = (cr.a && cr.a[0]) || (cr.po && cr.po[0]); if (pid(first)) F(s, pid(first)).DPI++;
+        s.dps[team].push(parseSeq(fs).join('-') || all.join('-'));
+      }
+      (errs || []).forEach(n => { if (pid(n)) { F(s, pid(n)).E++; } s.errors[team]++; s.halfSum.E++; });
+      return;
+    }
     let L = parseSeq(fs);
     if (isK && !L.length && outs) L = [2];
     if (outs > 0 && L.length) {
@@ -161,7 +174,7 @@
     s.lob[team] += s.bases.filter(Boolean).length;
     const label = (s.half === 0 ? 'Alto' : 'Bajo') + ' del ' + s.inning + '°';
     s.log.push({ inning: s.inning, half: s.half, sum: true, text: `Fin del ${label.toLowerCase()}: ${s.halfSum.R} C, ${s.halfSum.H} H, ${s.halfSum.E} E, ${s.bases.filter(Boolean).length} QB.` });
-    s.outs = 0; s.balls = 0; s.strikes = 0; s.seq = [];
+    s.outs = 0; s.balls = 0; s.strikes = 0; s.seq = []; s.pitChange = null;
     s.bases = [null, null, null]; s.missed = 0; s.pitMissed = {};
     s.halfSum = { R: 0, H: 0, E: 0 };
     if (s.half === 0) { s.half = 1; s.line.home.push(0); }
@@ -178,15 +191,18 @@
     ev.mv.forEach(m => { if (m.f > 0) nb[m.f - 1] = null; });
     // orden de outs: en flys el bateador sale primero; en rollings, los forzados primero
     const outsList = ev.mv.filter(m => m.to === 0);
-    outsList.sort((a, b) => (R0 && R0.fly) ? (a.f === 0 ? -1 : b.f === 0 ? 1 : 0) : (a.f === 0 ? 1 : b.f === 0 ? -1 : 0));
+    if (outsList.length && outsList.every(m => m.on)) outsList.sort((a, b) => a.on - b.on); // orden real de los outs (juegos importados)
+    else outsList.sort((a, b) => (R0 && R0.fly) ? (a.f === 0 ? -1 : b.f === 0 ? 1 : 0) : (a.f === 0 ? 1 : b.f === 0 ? -1 : 0));
     const outsBefore = s.outs;
     let thirdOutBy = null;
     outsList.forEach((m, i) => { if (outsBefore + i + 1 === 3) thirdOutBy = m; });
     // Regla 5.08: no cuenta la carrera si el 3er out lo hace el bateador antes de primera o un corredor forzado
     let runsCount = true;
     if (thirdOutBy) {
-      if (thirdOutBy.f === 0 && opts.batterOutBeforeFirst !== false) runsCount = false;
-      else if (thirdOutBy.f > 0 && R0 && R0.force) runsCount = false;
+      // el bateador-corredor que ya llegó a 1B (hit, base por bolas o marcado safe1) no anula la carrera: Regla 5.08(a)
+      const reached = thirdOutBy.safe1 || (R0 && (R0.h || R0.g === 'walk'));
+      if (thirdOutBy.f === 0 && !reached && opts.batterOutBeforeFirst !== false) runsCount = false;
+      else if (thirdOutBy.f > 0 && R0 && R0.force && !(thirdOutBy.on && outsList.some(m => m.f === 0 && m.on && m.on < thirdOutBy.on))) runsCount = false; // si el bateador ya era out, ya no hay fuerza
       else if (opts.forceRunners) runsCount = false;
     }
     const scorers = [];
@@ -248,7 +264,7 @@
       return;
     }
     if (ev.t === 'tie') { // corredores colocados en extra innings (Regla 7.01 b)
-      ev.bases.forEach((p, i) => { if (p) { s.bases[i] = { p, resp: null, earned: false }; s.tieRunners[team]++; } });
+      ev.bases.forEach((p, i) => { if (p) { s.bases[i] = { p, resp: s.pitcher[dteam] || null, earned: false }; s.tieRunners[team]++; } }); // la carrera se le carga al lanzador, sucia (Regla 7.01 b)
       s.log.push({ ...tag, info: true, text: 'Regla de extra innings: ' + ev.bases.map((p, i) => p ? names(p) + ' en ' + BASE[i + 1] : null).filter(Boolean).join(', ') + '.' });
       return;
     }
@@ -256,6 +272,8 @@
       if (ev.k === 'pit') {
         const tm = ev.team;
         const lead = s.score[tm] - s.score[otherTeam(tm)];
+        // cambio a mitad de turno: se guarda el conteo para la Regla 9.16(h)
+        if (tm === defense(s) && s.seq.length && s.pitcher[tm] && s.pitcher[tm] !== ev.p) s.pitChange = s.pitChange || { prev: s.pitcher[tm], balls: s.balls, strikes: s.strikes };
         s.pitcher[tm] = ev.p; addPitcher(s, tm, ev.p); P(s, ev.p).G = 1;
         s.entry[ev.p] = { lead, onBase: tm === defense(s) ? s.bases.filter(Boolean).length : 0, outs: s.outs };
         s.pitMissed[ev.p] = 0;
@@ -284,14 +302,15 @@
       if (ev.k === 'SB') ev.mv.forEach(m => { if (m.to > m.f) { B(s, m.p).SB++; const c = defenseMap(s, dteam)[2]; if (c) F(s, c).SBA++; } });
       if (ev.k === 'CS' || ev.k === 'PO') {
         ev.mv.forEach(m => { if (m.to === 0 && ev.k === 'CS') { B(s, m.p).CS++; const c = defenseMap(s, dteam)[2]; if (c) F(s, c).CSD++; } });
-        creditFielding(s, dteam, ev.fs || (ev.k === 'CS' ? '2-6' : '1-3'), res.outs, ev.ef);
-      } else if (ev.k === 'OUT') creditFielding(s, dteam, ev.fs, res.outs, ev.ef);
-      else if (ev.ef) creditFielding(s, dteam, '', 0, ev.ef);
+        creditFielding(s, dteam, ev.fs || (ev.k === 'CS' ? '2-6' : '1-3'), res.outs, ev.ef, false, ev.cr);
+      } else if (ev.k === 'OUT') creditFielding(s, dteam, ev.fs, res.outs, ev.ef, false, ev.cr);
+      else if (res.outs || ev.ef) creditFielding(s, dteam, ev.fs || '', res.outs, ev.ef, false, ev.cr); // p. ej. corredor out en un wild pitch o en un doble robo
       if (ev.k === 'WP' && ps) ps.WP++;
       if (ev.k === 'BK' && ps) ps.BK++;
       if (ev.k === 'PB') { const c = defenseMap(s, dteam)[2]; if (c) F(s, c).PB++; }
       const parts = ev.mv.filter(m => m.to !== m.f).map(m => names(m.p) + (m.to === 4 ? ' anota' : m.to === 0 ? ' es out' : ' a ' + BASE[m.to]));
-      s.log.push({ ...tag, text: RUNNER_EVENTS[ev.k] + ': ' + parts.join(', ') + '.' + (res.outs ? ` Out: ${s.outs}` : ''), runs: res.scorers.length, outsBefore });
+      const lbl = RUNNER_EVENTS[ev.k] || ev.k;
+      s.log.push({ ...tag, text: (parts.length ? lbl + ': ' + parts.join(', ') + '.' : lbl + (ev.ef && ev.ef.length ? ' del ' + POS[ev.ef[0]] : '') + '.') + (res.outs ? ` Out: ${s.outs}` : ''), runs: res.scorers.length, outsBefore });
       if (s.outs >= 3) endHalf(s);
       return;
     }
@@ -303,9 +322,13 @@
       const bs = B(s, bat);
       addAppear(s, team, bat);
       if (pit) addPitcher(s, dteam, pit);
-      const ps = pit ? P(s, pit) : null;
+      // Regla 9.16(h): relevo con conteo de bolas (2-0, 2-1, 3-0, 3-1, 3-2) y base por bolas -> se le carga al lanzador anterior
+      const pc = s.pitChange;
+      const chargeTo = pc && R0.bb && (pc.balls === 3 || (pc.balls === 2 && pc.strikes <= 1)) ? pc.prev : pit;
+      s.pitChange = null;
+      const ps = chargeTo ? P(s, chargeTo) : null;
       const outsBefore = s.outs;
-      const batterRunner = { p: bat, resp: pit, earned: !(R0.reachErr || R0.reachUnearned) };
+      const batterRunner = { p: bat, resp: chargeTo, earned: !(R0.reachErr || R0.reachUnearned) };
       if (R0.reachErr) { s.missed++; if (pit) s.pitMissed[pit] = (s.pitMissed[pit] || 0) + 1; }
       // estadísticas del bateador
       bs.PA++;
@@ -324,7 +347,7 @@
       if (R0.pb) { const c = defenseMap(s, dteam)[2]; if (c) F(s, c).PB++; }
       const res = applyMoves(s, ev, { result: R0, batterRunner });
       // fildeo
-      creditFielding(s, dteam, ev.fs, res.outs, ev.ef, R0.k && R0.bo);
+      creditFielding(s, dteam, ev.fs, res.outs, ev.ef, R0.k && R0.bo, ev.cr);
       // impulsadas: las indica el anotador; por defecto se calculan con la Regla 9.04
       const rbi = ev.rbi != null ? ev.rbi : defaultRBI(ev, outsBefore, res.runsCount);
       bs.RBI += rbi;

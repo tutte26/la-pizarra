@@ -10,6 +10,7 @@
 // FIXTURES=<carpeta> para probar sin internet (statsapi y base de datos leídos de archivos).
 import fs from 'fs';
 import path from 'path';
+import { convert, complete, verify } from './convertir.mjs';
 
 const SUPA = 'https://vfehrccqfpzsaxyedwbq.supabase.co';
 const KEY = 'sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0'; // clave PÚBLICA (la misma de la página)
@@ -29,7 +30,8 @@ const STADIUM = {
 const POS = { P: 'P', TWP: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 'SS', LF: 'LF', CF: 'CF', RF: 'RF', OF: 'OF', IF: 'IF', DH: 'UT', UT: 'UT' };
 const HAND = { R: 'D', L: 'Z', S: 'A', B: 'A' };
 
-const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, errors: [] };
+const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, results: { imported: [], failed: [], pending: 0 }, errors: [] };
+const CARIBES = `${CHAMP}-${CAT}-ANZ`; // los juegos de Caribes los anota el dueño jugada por jugada
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const keyName = s => norm(s).split(' ').filter(w => !['jr', 'sr', 'ii', 'iii'].includes(w)).join(' ');
 const shortKey = s => { const w = keyName(s).split(' '); return w.length > 1 ? w[0][0] + ' ' + w[w.length - 1] : w[0]; };
@@ -104,6 +106,7 @@ async function syncRosters(players, todayState) {
       const ext = statsOf(per, asOf);
       if (!p) {
         p = { id: 'MLB-' + per.id, team, name, num: x.jerseyNumber || '', pos, bats: HAND[(per.batSide || {}).code] || 'D', throws: HAND[(per.pitchHand || {}).code] || 'D', mlb: per.id, ext };
+        while (players.some(q => q.id === p.id)) p.id += '-' + abbr; // mismo pelotero en otro equipo (cambio)
         players.push(p); ours.push(p); changed.set(p.id, p); log.players.added.push(`${abbr} ${name}`); seen.add(p.id); continue;
       }
       seen.add(p.id);
@@ -170,6 +173,59 @@ async function syncCalendar(games, j) {
   return [...changed.values()];
 }
 
+// ---------- 4: resultados jugada a jugada de los juegos sin Caribes ----------
+const HAND2 = { R: 'D', L: 'Z', S: 'A', B: 'A' };
+async function importResults(games, players, sched, cat) {
+  const out = [], newPlayers = [];
+  const mg = (sched.dates || []).flatMap(d => d.games).filter(m => m.status.abstractGameState === 'Final' && !['Postponed', 'Cancelled', 'Suspended'].includes(m.status.detailedState) && tid(m.teams.away.team.id) && tid(m.teams.home.team.id));
+  for (const m of mg) {
+    const away = tid(m.teams.away.team.id), home = tid(m.teams.home.team.id);
+    if (away === CARIBES || home === CARIBES) continue;
+    const g = games.find(x => x.mlbPk === m.gamePk);
+    if (!g || g.status !== 'scheduled' || (g.events || []).length || g.lineups) continue; // ya importado o anotado a mano
+    log.results.pending++;
+    let feed;
+    try { feed = await getJSON(`${MLB}/api/v1.1/game/${m.gamePk}/feed/live`, `feed${m.gamePk}.json`); }
+    catch (e) { log.results.failed.push(`${g.num} ${m.gamePk}: no se pudo leer (${e.message})`); continue; }
+    // MLB -> pelotero de La Pizarra (por equipo); crea los que falten
+    const byTeam = { away, home };
+    const map = {};
+    ['away', 'home'].forEach(side => {
+      const team = byTeam[side];
+      Object.values(feed.liveData.boxscore.teams[side].players).forEach(bp => {
+        const id = bp.person.id;
+        const ours = players.filter(p => p.team === team && !p.provisional);
+        let p = ours.find(q => q.mlb === id) || ours.find(q => keyName(q.name) === keyName(bp.person.fullName));
+        if (!p) {
+          const per = (feed.gameData.players || {})['ID' + id] || {};
+          p = { id: 'MLB-' + id, team, name: bp.person.fullName, num: bp.jerseyNumber || per.primaryNumber || '', pos: POS[(per.primaryPosition || {}).abbreviation] || POS[(bp.position || {}).abbreviation] || 'UT', bats: HAND2[(per.batSide || {}).code] || 'D', throws: HAND2[(per.pitchHand || {}).code] || 'D', mlb: id };
+          while (players.some(q => q.id === p.id && q.team !== team)) p.id += '-' + TEAM[m.teams[side].team.id];
+          players.push(p); newPlayers.push(p);
+        } else if (!p.mlb) { p.mlb = id; newPlayers.push(p); }
+        map[id] = p.id;
+      });
+    });
+    const pid = id => map[id] || ('MLB-' + id);
+    try {
+      const c = convert(feed, pid);
+      const draft = { ...g, status: 'final', lineups: c.lineups, pitchers: c.pitchers, events: c.events };
+      complete(draft, cat);
+      const v = verify(feed, draft, pid, cat);
+      if (!v.ok) { log.results.failed.push(`${g.num} ${m.gamePk}: ${v.diffs.slice(0, 4).join('; ')}`); continue; }
+      const dec = feed.liveData.decisions || {};
+      draft.decOverride = { W: dec.winner ? pid(dec.winner.id) : null, L: dec.loser ? pid(dec.loser.id) : null, S: dec.save ? pid(dec.save.id) : null };
+      const off = {}; (feed.liveData.boxscore.officials || []).forEach(o => { off[o.officialType] = o.official.fullName; });
+      const st = feed.gameData.datetime && feed.gameData.datetime.dateTime ? caracas(feed.gameData.datetime.dateTime).time : g.time;
+      draft.meta = { start: st, umps: { ppal: off['Home Plate'] || '', b1: off['First Base'] || '', b2: off['Second Base'] || '', b3: off['Third Base'] || '' }, scorers: {} };
+      draft.imported = 'mlb'; draft.updatedAt = Date.now();
+      delete draft.postponed;
+      Object.assign(g, draft); out.push(g);
+      log.results.imported.push(`${g.num} ${TEAM[m.teams.away.team.id]} ${v.score.away} - ${v.score.home} ${TEAM[m.teams.home.team.id]}${v.soft.length ? ' (dif. menores: ' + v.soft.slice(0, 2).join('; ') + ')' : ''}`);
+    } catch (e) { log.results.failed.push(`${g.num} ${m.gamePk}: ${e.message}`); }
+  }
+  return { games: out, players: newPlayers };
+}
+
 // ---------- Principal ----------
 (async () => {
   try {
@@ -182,9 +238,14 @@ async function syncCalendar(games, j) {
     const sched = await schedule();
     const P = await syncRosters(players, todayStates(sched));
     const G = await syncCalendar(games, sched);
-    await upsert('players', P.map(p => ({ id: p.id, team_id: p.team, data: p })));
-    await upsert('games', G.map(g => ({ id: g.id, champ_id: g.champ, cat_id: g.cat, data: g })));
-    log.after = { players: players.length, games: games.length, playersWritten: P.length, gamesWritten: G.length };
+    const champ = (await select('champs', `select=id,data&id=eq.${CHAMP}`, 'db-champs.json'))[0];
+    const cat = ((champ && champ.data.categories) || []).find(k => k.id === CAT) || { innings: 9, dh: true, extra: { from: 10, bases: [2] }, eraBase: 9 };
+    const R = await importResults(games, players, sched, cat);
+    const allP = new Map(P.map(p => [p.id, p])); R.players.forEach(p => allP.set(p.id, p));
+    const allG = new Map(G.map(g => [g.id, g])); R.games.forEach(g => allG.set(g.id, g));
+    await upsert('players', [...allP.values()].map(p => ({ id: p.id, team_id: p.team, data: p })));
+    await upsert('games', [...allG.values()].map(g => ({ id: g.id, champ_id: g.champ, cat_id: g.cat, data: g })));
+    log.after = { players: players.length, games: games.length, playersWritten: allP.size, gamesWritten: allG.size, resultsImported: R.games.length };
   } catch (e) { log.errors.push('FALLO: ' + e.message); process.exitCode = 1; }
   log.end = new Date().toISOString();
   fs.mkdirSync('registro', { recursive: true });
