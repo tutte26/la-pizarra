@@ -160,6 +160,7 @@
     savePlayer: pl => { custom.players[pl.id] = clone(pl); const t = D.teams[pl.team]; if (t && !t.players.includes(pl.id)) custom.teamAdds[pl.team] = (custom.teamAdds[pl.team] || []).concat([pl.id]); commitCustom(); },
     saveUser: (u, pass) => { const rec = { ...(custom.users[u.user] || {}), ...clone(u) }; delete rec.deleted; if (pass) rec.passHash = hashPass(pass); custom.users[u.user] = rec; commitCustom(); },
     deleteUser: user => { custom.users[user] = { ...(custom.users[user] || D.users.find(x => x.user === user) || { user }), deleted: true }; commitCustom(); },
+    deletePlayers: ids => { ids.forEach(id => { delete custom.players[id]; Object.keys(custom.teamAdds).forEach(t => { custom.teamAdds[t] = custom.teamAdds[t].filter(x => x !== id); }); }); commitCustom(); },
     removeGame: id => { if (!custom.removedGames.includes(id)) custom.removedGames.push(id); delete custom.newGames[id]; commitCustom(); },
     createGames: list => { list.forEach(g => { custom.newGames[g.id] = clone(g); }); commitCustom(); },
     playerUsed: pid => D.games.some(g => (g.events || []).some(ev => ev.bat === pid || ev.p === pid || (ev.mv || []).some(m => m.p === pid)) || ['away', 'home'].some(sd => (g.lineups && g.lineups[sd] || []).some(x => x.p === pid) || (g.pitchers && g.pitchers[sd] === pid))),

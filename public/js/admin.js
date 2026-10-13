@@ -116,7 +116,7 @@
     const roster = isNew ? [] : S.team(t.id).players.map(id => S.player(id)).filter(Boolean).sort((a, b) => (a.inactive ? 1 : 0) - (b.inactive ? 1 : 0) || (a.pos === 'P') - (b.pos === 'P') || (+a.num || 0) - (+b.num || 0));
     const pe = ad.playerEdit;
     const prow = p => (pe && pe.id === p.id) ? `<tr><td colspan="7"><div class="row"><input class="input sm-input" id="peNum" value="${esc(p.num)}" placeholder="#"><input class="input" id="peName" value="${esc(p.name)}" style="min-width:180px;flex:1"><select class="input" id="pePos">${POS.map(x => `<option ${x === p.pos ? 'selected' : ''}>${x}</option>`).join('')}</select><select class="input" id="peBats">${['D', 'Z', 'A'].map(x => `<option value="${x}" ${x === p.bats ? 'selected' : ''}>Batea ${x}</option>`).join('')}</select><select class="input" id="peThrows">${['D', 'Z'].map(x => `<option value="${x}" ${x === p.throws ? 'selected' : ''}>Lanza ${x}</option>`).join('')}</select><label class="check"><input type="checkbox" id="peActive" ${p.inactive ? '' : 'checked'}> Activo</label><button class="btn sm" data-ad="pe-cancel">Cancelar</button><button class="btn sm primary" data-ad="pe-save">Guardar</button></div></td></tr>`
-      : `<tr class="${p.inactive ? 'inactive' : ''}"><td class="l rk">${esc(p.num)}</td><td class="l">${esc(p.name)}${p.inactive ? ' <span class="chip">De baja</span>' : ''}</td><td class="l">${esc(p.pos)}</td><td class="c">${esc(p.bats)}/${esc(p.throws)}</td><td class="l"><button class="linkbtn" data-ad="pe-edit" data-v="${esc(p.id)}">Editar</button></td></tr>`;
+      : `<tr class="${p.inactive ? 'inactive' : ''}"><td class="l rk">${esc(p.num)}</td><td class="l">${esc(p.name)}${p.inactive ? ' <span class="chip">De baja</span>' : ''}${p.provisional ? ' <span class="chip live">Provisional</span>' : ''}</td><td class="l">${esc(p.pos)}</td><td class="c">${esc(p.bats)}/${esc(p.throws)}</td><td class="l"><button class="linkbtn" data-ad="pe-edit" data-v="${esc(p.id)}">Editar</button></td></tr>`;
     return `<a class="link" href="#/admin/equipos" data-ad="team-cancel">← Equipos</a>
       <section class="card stack"><div class="eyebrow">${isNew ? 'Nuevo equipo' : 'Editar equipo'} · ${esc(k.name)}</div><div class="grid tech-form">
         <div class="field-row"><label for="tName">Nombre</label><input class="input" id="tName" value="${esc(t.name)}" placeholder="Ej.: Tigritos de Guarenas"></div>
@@ -126,6 +126,7 @@
         <div class="field-row"><label for="tMgr">Manager</label><input class="input" id="tMgr" value="${esc(t.manager || '')}"></div>
       </div><div class="row" style="justify-content:flex-end">${!isNew && !gamesOf(c.id, k.id).some(g => g.away === t.id || g.home === t.id) ? `<button class="btn sm ${ad.armed === 'team' ? 'primary' : ''}" data-ad="team-del">${ad.armed === 'team' ? 'Toca otra vez para eliminar' : 'Eliminar equipo'}</button>` : ''}<button class="btn" data-ad="team-cancel">Volver</button><button class="btn primary" data-ad="team-save">Guardar equipo</button></div></section>
       ${isNew ? '<p class="muted">Guarda el equipo para agregar su roster.</p>' : `<section class="card stack"><div class="eyebrow">Roster (${roster.filter(p => !p.inactive).length} activos)</div>
+        ${roster.some(p => p.provisional) ? `<div class="notice-bar"><span><b>${roster.filter(p => p.provisional).length} peloteros provisionales</b> (de prueba).</span><button class="btn sm ${ad.armed === 'prov' ? 'primary' : ''}" data-ad="prov-del">${ad.armed === 'prov' ? 'Toca otra vez para borrarlos' : 'Quitar provisionales'}</button></div>` : ''}
         ${roster.length ? `<div class="tbl"><table class="data"><thead><tr><th class="l">#</th><th class="l">Nombre</th><th class="l">Pos</th><th class="c">B/L</th><th class="l"></th></tr></thead><tbody>${roster.map(prow).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Sin peloteros todavía.</p>'}
         <details class="roster-box" ${roster.length ? '' : 'open'}><summary>Agregar peloteros (pegar lista)</summary><p class="legend" style="margin:6px 0">Una línea por pelotero: número, nombre, posición y batea/lanza. Ej.: <b>13 Salvador Pérez C D/D</b>.</p><textarea class="input" rows="6" id="adPaste" data-adpaste="1">${esc(ad.paste)}</textarea><div class="row" style="margin-top:8px"><button class="btn sm navy" data-ad="roster-add">Agregar al roster</button></div></details>
         <p class="legend" style="margin:0">Un pelotero que ya jugó no se borra: se marca «de baja» para que no aparezca en los lineups, y sus estadísticas se conservan.</p></section>`}`;
@@ -159,7 +160,7 @@
     if (ge && ge.isNew) h += gameForm(ge, tOpts);
     h += `<div class="tbl"><table class="data"><thead><tr><th class="l">N°</th><th class="l">Fecha</th><th class="l">Hora</th><th class="l">Visitante</th><th class="l">Home club</th><th class="l">Estadio</th><th class="l">Estado</th><th class="l"></th></tr></thead><tbody>
       ${games.map(g => ge && ge.id === g.id && !ge.isNew ? `<tr><td colspan="8">${gameForm(ge, tOpts)}</td></tr>` : `<tr><td class="l"><b>${g.num}</b></td><td class="l">${esc(U().fmtDate(g.date))}</td><td class="l">${esc(U().fmtTime(g.time))}</td><td class="l">${esc((S.team(g.away) || {}).name || '—')}</td><td class="l">${esc((S.team(g.home) || {}).name || '—')}</td><td class="l muted">${esc(g.stadium || '')}</td><td class="l">${g.status === 'final' ? '<span class="chip final">Final</span>' : g.status === 'live' ? '<span class="chip live">Jugando</span>' : '<span class="chip">Por jugar</span>'}</td>
-        <td class="l">${g.status === 'scheduled' ? `<button class="linkbtn" data-ad="game-edit" data-v="${esc(g.id)}">Editar</button><button class="linkbtn" data-ad="game-del" data-v="${esc(g.id)}">${ad.armed === 'g:' + g.id ? '¿Seguro? Toca otra vez' : 'Eliminar'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="l muted">Sin juegos todavía.</td></tr>'}
+        <td class="l">${g.status === 'scheduled' ? `<button class="linkbtn" data-ad="game-edit" data-v="${esc(g.id)}">Editar</button><button class="linkbtn" data-ad="game-del" data-v="${esc(g.id)}">${ad.armed === 'g:' + g.id ? '¿Seguro? Toca otra vez' : 'Eliminar'}</button>` : ''}${g.status !== 'scheduled' || (g.events || []).length || g.lineups ? `<button class="linkbtn" data-ad="game-reset" data-v="${esc(g.id)}">${ad.armed === 'r:' + g.id ? '¿Borrar todas sus jugadas? Toca otra vez' : 'Reiniciar juego'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="l muted">Sin juegos todavía.</td></tr>'}
       </tbody></table></div>`;
     return h;
   }
@@ -278,6 +279,21 @@
         if (ge.isNew) { S.createGame({ champ: ad.champ, cat: ad.cat, away, home, date: val('geD') || S.today, time: val('geT') || '19:00', stadium: val('geS') }); }
         else { const g = S.game(ge.id); S.saveGame({ ...g, away, home, date: val('geD') || g.date, time: val('geT') || g.time, stadium: val('geS') }, { user: user().name, text: 'Editó el juego desde la administración.' }); }
         ad.gameEdit = null; rerender(); toast('Juego guardado.'); return;
+      }
+      case 'game-reset': {
+        if (!arm('r:' + v)) return;
+        const g = S.game(v); if (!g) return;
+        const keep = ['id', 'champ', 'cat', 'group', 'num', 'week', 'date', 'time', 'stadium', 'away', 'home'];
+        const fresh = { status: 'scheduled', events: [] }; keep.forEach(k => { if (g[k] !== undefined) fresh[k] = g[k]; });
+        S.saveGame(fresh);
+        rerender(); toast('Juego ' + g.num + ' reiniciado: vuelve a estar por jugar.'); return;
+      }
+      case 'prov-del': {
+        if (!arm('prov')) return;
+        const tm = S.team(ad.teamEdit.id); const ids = tm.players.filter(id => (S.player(id) || {}).provisional);
+        const used = ids.filter(id => S.playerUsed(id));
+        if (used.length) { toast('Primero reinicia el juego de prueba: ' + used.length + ' provisionales tienen jugadas anotadas.'); return; }
+        S.deletePlayers(ids); ad.teamEdit = { ...S.team(tm.id) }; rerender(); toast(ids.length + ' peloteros provisionales borrados.'); return;
       }
       case 'game-del': if (!arm('g:' + v)) return; S.removeGame(v); rerender(); toast('Juego eliminado del calendario.'); return;
       case 'gen-open': ad.gen = { legs: 1, start: S.today, every: 7, time: '09:00', gap: 150, stadium: '' }; rerender(); return;

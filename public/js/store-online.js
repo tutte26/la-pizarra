@@ -263,7 +263,8 @@
     deleteChamp: id => { removeRow('champs', id); queue('delete', 'champs', { id }); bump(false); },
     saveTeam: t => { const x = { ...clone(t), players: teamPlayers(t.id) }; D.teams[t.id] = x; queue('upsert', 'teams', ROW.teams(x)); bump(false); },
     deleteTeam: id => { removeRow('teams', id); queue('delete', 'teams', { id }); bump(false); },
-    playerUsed: pid => D.games.some(g => (g.events || []).some(ev => ev.bat === pid || ev.p === pid || (ev.mv || []).some(m => m.p === pid))),
+    deletePlayers: ids => { ids.forEach(id => { removeRow('players', id); queue('delete', 'players', { id }); }); bump(false); },
+    playerUsed: pid => D.games.some(g => (g.events || []).some(ev => ev.bat === pid || ev.p === pid || (ev.mv || []).some(m => m.p === pid)) || ['away', 'home'].some(sd => (g.lineups && g.lineups[sd] || []).some(x => x.p === pid) || (g.pitchers && g.pitchers[sd] === pid))),
 
     // ---------- Sesión ----------
     currentUser: () => me,
