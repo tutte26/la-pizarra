@@ -223,7 +223,7 @@
     const m = stp.meta;
     const probs = lineupProblems(g, 'away', stp).concat(lineupProblems(g, 'home', stp));
     const inp = (k, label, type) => `<div class="field-row"><label for="mt-${k}">${label}</label><input class="input" id="mt-${k}" ${type ? `type="${type}"` : ''} data-meta="${k}" value="${esc(m[k])}"></div>`;
-    return `${scHeader('Preparar el juego ' + g.num, esc(S.team(g.away).abbr) + ' en ' + esc(S.team(g.home).abbr))}
+    return `${scHeader('Preparar el juego ' + g.num, esc(S.team(g.away).abbr) + ' vs ' + esc(S.team(g.home).abbr))}
       <a class="link" href="#/anotador">← Mis juegos</a>
       <p class="muted" style="margin:0">${HIT_TXT[HIT(cat)]} Ya te propongo un orden a partir del roster; cámbialo como lo entregó cada manager.</p>
       <div class="grid setup-grid">${sideCard('away')}${sideCard('home')}</div>
@@ -324,7 +324,7 @@
     const offB = st.bases.filter(Boolean).length;
     const proofOk = ['away', 'home'].every(t => pr[t].left === pr[t].right + (t === st.offense ? offB : 0));
     const wide = window.innerWidth >= 900;
-    let h = `${S.online && S.syncInfo().error ? `<div class="notice-bar"><span>${esc(S.syncInfo().error)}</span><button class="btn sm" data-sc="clearerr">Entendido</button></div>` : ''}<div class="sc-top"><a class="link" href="#/anotador">← Mis juegos</a>${syncChip()}<span class="muted">Juego N° ${g.num} · ${esc(A.name)} en ${esc(H.name)}</span><span class="row" style="gap:14px"><a class="link" href="#/transmision/${esc(g.id)}" target="_blank" rel="noopener">Transmisión ↗</a><a class="link" href="#/j/${esc(g.id)}" target="_blank" rel="noopener">Ver página pública ↗</a></span></div>`;
+    let h = `${S.online && S.syncInfo().error ? `<div class="notice-bar"><span>${esc(S.syncInfo().error)}</span><button class="btn sm" data-sc="clearerr">Entendido</button></div>` : ''}<div class="sc-top"><a class="link" href="#/anotador">← Mis juegos</a>${syncChip()}<span class="muted">Juego N° ${g.num} · ${esc(A.name)} vs ${esc(H.name)}</span><span class="row" style="gap:14px"><a class="link" href="#/transmision/${esc(g.id)}" target="_blank" rel="noopener">Transmisión ↗</a><a class="link" href="#/j/${esc(g.id)}" target="_blank" rel="noopener">Ver página pública ↗</a></span></div>`;
     h += situBar(g, st);
     if (over) h += `<div class="notice-bar"><span><b>${over === 'mercy' ? 'Nocaut.' : over === 'walkoff' ? 'Dejado en el terreno.' : 'Juego terminado.'}</b> Según las reglas de la categoría, el juego terminó.</span><a class="btn sm primary" href="#/anotar/${esc(g.id)}/cerrar">Cerrar el juego</a></div>`;
     h += `<div class="console">
@@ -524,7 +524,7 @@
   function viewFinal(g) {
     const cat = catOf(g), st = st0(g);
     const tab = sc.tab[g.id] || 'box';
-    let h = `${scHeader('Juego ' + g.num + ' · Final', esc(S.team(g.away).abbr) + ' en ' + esc(S.team(g.home).abbr))}<a class="link" href="#/anotador">← Mis juegos</a>
+    let h = `${scHeader('Juego ' + g.num + ' · Final', esc(S.team(g.away).abbr) + ' vs ' + esc(S.team(g.home).abbr))}<a class="link" href="#/anotador">← Mis juegos</a>
       <section class="board">${U().lineScore(g, st, cat)}</section>
       <div class="row"><a class="btn" href="#/j/${esc(g.id)}" target="_blank" rel="noopener">Ver en la página pública ↗</a><button class="btn" data-sc="reopen">Reabrir para corregir</button></div>
       <section class="card stack"><div class="eyebrow">Crónica</div>${sc.newsEdit ? `<textarea class="input" id="newsEdit" rows="5">${esc(g.news || '')}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" data-sc="newscancel">Cancelar</button><button class="btn primary" data-sc="savenews">Guardar crónica</button></div>` : `<p style="margin:0">${esc(g.news || 'Sin crónica.')}</p><div><button class="btn sm" data-sc="newsedit">Editar crónica</button></div>`}</section>
