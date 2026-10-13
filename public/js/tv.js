@@ -37,7 +37,7 @@
   function playedNote(g, st) { const N = S.cat(g.champ, g.cat).innings; const n = Math.max(st.line.away.length, st.line.home.length); const inn = st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) ? n - 1 : n; return inn !== N && inn > 0 ? ' · ' + inn : ''; }
   function lineTable(g, st, title) {
     const cat = S.cat(g.champ, g.cat);
-    const N = Math.max(cat.innings, st.line.away.length, st.line.home.length);
+    const N = E.boardInnings(st, g.status === 'final', cat);
     const A = team(g, 'away'), H = team(g, 'home');
     let hd = ''; for (let i = 1; i <= N; i++) hd += `<th>${i}</th>`;
     const cells = side => { let c = ''; for (let i = 0; i < N; i++) { const v = st.line[side][i]; c += `<td>${v == null ? '' : v}</td>`; } return c; };

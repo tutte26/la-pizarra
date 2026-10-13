@@ -10,7 +10,7 @@
 // FIXTURES=<carpeta> para probar sin internet (statsapi y base de datos leídos de archivos).
 import fs from 'fs';
 import path from 'path';
-import { convert, complete, verify } from './convertir.mjs';
+import { convert, complete, verify, E } from './convertir.mjs';
 
 const SUPA = 'https://vfehrccqfpzsaxyedwbq.supabase.co';
 const KEY = 'sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0'; // clave PÚBLICA (la misma de la página)
@@ -175,7 +175,8 @@ async function syncCalendar(games, j) {
 
 // ---------- 4: resultados jugada a jugada de los juegos sin Caribes ----------
 const HAND2 = { R: 'D', L: 'Z', S: 'A', B: 'A' };
-async function importResults(games, players, sched, cat) {
+async function importResults(games, players, sched, cat, teamName) {
+  const nameOf = id => (players.find(p => p.id === id) || {}).name || 'Jugador';
   const out = [], newPlayers = [];
   const mg = (sched.dates || []).flatMap(d => d.games).filter(m => m.status.abstractGameState === 'Final' && !['Postponed', 'Cancelled', 'Suspended'].includes(m.status.detailedState) && tid(m.teams.away.team.id) && tid(m.teams.home.team.id));
   for (const m of mg) {
@@ -218,11 +219,16 @@ async function importResults(games, players, sched, cat) {
       const st = feed.gameData.datetime && feed.gameData.datetime.dateTime ? caracas(feed.gameData.datetime.dateTime).time : g.time;
       draft.meta = { start: st, umps: { ppal: off['Home Plate'] || '', b1: off['First Base'] || '', b2: off['Second Base'] || '', b3: off['Third Base'] || '' }, scorers: {} };
       draft.imported = 'mlb'; draft.updatedAt = Date.now();
+      draft.news = E.chronicle(E.replay(draft, nameOf, cat), teamName(away), teamName(home), nameOf, cat);
       delete draft.postponed;
       Object.assign(g, draft); out.push(g);
       log.results.imported.push(`${g.num} ${TEAM[m.teams.away.team.id]} ${v.score.away} - ${v.score.home} ${TEAM[m.teams.home.team.id]}${v.soft.length ? ' (dif. menores: ' + v.soft.slice(0, 2).join('; ') + ')' : ''}`);
     } catch (e) { log.results.failed.push(`${g.num} ${m.gamePk}: ${e.message}`); }
   }
+  // juegos ya importados sin crónica (importados antes de que existiera)
+  games.filter(g => g.imported === 'mlb' && g.status === 'final' && !g.news && !out.includes(g)).forEach(g => {
+    g.news = E.chronicle(E.replay(g, nameOf, cat), teamName(g.away), teamName(g.home), nameOf, cat); g.updatedAt = Date.now(); out.push(g); log.results.news = (log.results.news || 0) + 1;
+  });
   return { games: out, players: newPlayers };
 }
 
@@ -230,7 +236,8 @@ async function importResults(games, players, sched, cat) {
 (async () => {
   try {
     await login();
-    const teams = await select('teams', `select=id&champ_id=eq.${CHAMP}`, 'db-teams.json');
+    const teams = await select('teams', `select=id,data&champ_id=eq.${CHAMP}`, 'db-teams.json');
+    const teamName = id => ((teams.find(t => t.id === id) || {}).data || {}).name || id;
     const teamIds = new Set(teams.map(t => t.id));
     const players = (await select('players', 'select=id,team_id,data', 'db-players.json')).filter(r => teamIds.has(r.team_id)).map(r => ({ ...r.data, id: r.id, team: r.team_id }));
     const games = (await select('games', `select=id,data&champ_id=eq.${CHAMP}`, 'db-games.json')).map(r => ({ ...r.data, id: r.id }));
@@ -240,7 +247,7 @@ async function importResults(games, players, sched, cat) {
     const G = await syncCalendar(games, sched);
     const champ = (await select('champs', `select=id,data&id=eq.${CHAMP}`, 'db-champs.json'))[0];
     const cat = ((champ && champ.data.categories) || []).find(k => k.id === CAT) || { innings: 9, dh: true, extra: { from: 10, bases: [2] }, eraBase: 9 };
-    const R = await importResults(games, players, sched, cat);
+    const R = await importResults(games, players, sched, cat, teamName);
     const allP = new Map(P.map(p => [p.id, p])); R.players.forEach(p => allP.set(p.id, p));
     const allG = new Map(G.map(g => [g.id, g])); R.games.forEach(g => allG.set(g.id, g));
     await upsert('players', [...allP.values()].map(p => ({ id: p.id, team_id: p.team, data: p })));
