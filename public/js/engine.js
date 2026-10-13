@@ -635,7 +635,26 @@
       PSO: (xp.SO || 0) + (p.SO || 0), PBB: (xp.BB || 0) + (p.BB || 0),
     };
   }
-  const api = { hitter, posLabel, seasonLine, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
+  // Innings a mostrar en la pizarra: un juego terminado no muestra el inning siguiente que nunca empezó
+  function boardInnings(st, final, cfg) {
+    let a = st.line.away.length; const h = st.line.home.length;
+    if (final && a > h && st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) && !st.line.away[a - 1]) a--;
+    return Math.max((cfg && cfg.innings) || 9, a, h);
+  }
+  // Crónica automática del juego (la misma que propone la pantalla de cerrar el juego)
+  function chronicle(st, A, H, names, cfg) {
+    if (st.score.away === st.score.home) return `${A} y ${H} empataron ${st.score.away} a ${st.score.home}.`;
+    const win = st.score.away > st.score.home ? A : H, lose = win === A ? H : A, side = win === A ? 'away' : 'home';
+    const ws = Math.max(st.score.away, st.score.home), ls = Math.min(st.score.away, st.score.home);
+    const over = gameOver(st, cfg);
+    let t = `${win} ${over === 'mercy' ? 'ganaron por nocaut' : over === 'walkoff' ? 'dejaron en el terreno' : 'vencieron'} ${ws} a ${ls} a ${lose}.`;
+    const star = st.appeared[side].map(p => ({ p, b: st.bat[p] })).filter(x => x.b).sort((x, y) => (y.b.H * 2 + y.b.RBI * 2 + y.b.HR * 3) - (x.b.H * 2 + x.b.RBI * 2 + x.b.HR * 3))[0];
+    if (star && star.b.H) t += ` ${names(star.p)} fue la figura con ${star.b.H} hit${star.b.H > 1 ? 's' : ''} en ${star.b.AB} turnos${star.b.RBI ? ' y ' + star.b.RBI + ' impulsada' + (star.b.RBI > 1 ? 's' : '') : ''}${star.b.HR ? ', incluido un jonrón' : ''}.`;
+    const d = st.decisions || {};
+    if (d.W) { const p = st.pit[d.W]; t += ` La victoria fue para ${names(d.W)} (${fmtIP(p.OUTS)} IP, ${p.SO} SO)${d.S ? ' y ' + names(d.S) + ' se apuntó el salvado' : ''}${d.L ? '; ' + names(d.L) + ' cargó con la derrota' : ''}.`; }
+    return t;
+  }
+  const api = { hitter, posLabel, seasonLine, boardInnings, chronicle, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LP = root.LP || {}; root.LP.engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

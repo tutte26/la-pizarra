@@ -247,7 +247,7 @@
 
   // ---------- Juego ----------
   function lineScore(g, st, cat) {
-    const N = Math.max(cat.innings, st.line.away.length, st.line.home.length);
+    const N = E.boardInnings(st, g.status === 'final', cat);
     const live = g.status === 'live';
     const last = st.log[st.log.length - 1];
     const xBottom = g.status === 'final' && st.half === 1 && st.outs === 0 && !st.bases.some(Boolean) && last && last.sum;

@@ -481,19 +481,7 @@
   }
 
   // ---------- Cerrar el juego ----------
-  function genNews(g, st) {
-    const A = S.team(g.away), H = S.team(g.home);
-    if (st.score.away === st.score.home) return `${A.name} y ${H.name} empataron ${st.score.away} a ${st.score.home}.`;
-    const win = st.score.away > st.score.home ? A : H, lose = win === A ? H : A, side = win === A ? 'away' : 'home';
-    const ws = Math.max(st.score.away, st.score.home), ls = Math.min(st.score.away, st.score.home);
-    const over = E.gameOver(st, catOf(g));
-    let t = `${win.name} ${over === 'mercy' ? 'ganaron por nocaut' : over === 'walkoff' ? 'dejaron en el terreno' : 'vencieron'} ${ws} a ${ls} a ${lose.name}.`;
-    const star = st.appeared[side].map(p => ({ p, b: st.bat[p] })).filter(x => x.b).sort((x, y) => (y.b.H * 2 + y.b.RBI * 2 + y.b.HR * 3) - (x.b.H * 2 + x.b.RBI * 2 + x.b.HR * 3))[0];
-    if (star && star.b.H) t += ` ${S.names(star.p)} fue la figura con ${star.b.H} hit${star.b.H > 1 ? 's' : ''} en ${star.b.AB} turnos${star.b.RBI ? ' y ' + star.b.RBI + ' impulsada' + (star.b.RBI > 1 ? 's' : '') : ''}${star.b.HR ? ', incluido un jonrón' : ''}.`;
-    const d = st.decisions || {};
-    if (d.W) { const p = st.pit[d.W]; t += ` La victoria fue para ${S.names(d.W)} (${E.fmtIP(p.OUTS)} IP, ${p.SO} SO)${d.S ? ' y ' + S.names(d.S) + ' se apuntó el salvado' : ''}${d.L ? '; ' + S.names(d.L) + ' cargó con la derrota' : ''}.`; }
-    return t;
-  }
+  function genNews(g, st) { return E.chronicle(st, S.team(g.away).name, S.team(g.home).name, S.names, catOf(g)); }
   function closeState(g) {
     if (sc.close[g.id]) return sc.close[g.id];
     const stF = E.replay({ ...g, status: 'final', decOverride: null }, S.names, catOf(g));
