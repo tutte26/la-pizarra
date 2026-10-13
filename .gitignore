@@ -4,3 +4,4 @@ node_modules/
 tools/pruebas/*.json
 tools/pruebas/*.png
 __pycache__/
+registro/

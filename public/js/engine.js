@@ -598,7 +598,21 @@
     return null;
   }
 
-  const api = { hitter, posLabel, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
+  // Estadísticas de temporada para la transmisión: totales importados (player.ext, hasta el día ext.asOf)
+  // más lo anotado en La Pizarra desde ese día (incluye el juego en curso). Sin ext: solo lo de La Pizarra.
+  function seasonLine(pl, b, p, eraBase) {
+    const x = (pl && pl.ext) || {}, xb = x.bat || {}, xp = x.pit || {}; b = b || {}; p = p || {};
+    const AB = (xb.AB || 0) + (b.AB || 0), Hh = (xb.H || 0) + (b.H || 0), OUTS = (xp.OUTS || 0) + (p.OUTS || 0), ER = (xp.ER || 0) + (p.ER || 0);
+    const avg = AB ? Hh / AB : 0, era = OUTS ? ER * (eraBase || 9) * 3 / OUTS : (ER ? Infinity : 0);
+    return {
+      source: x.mlb ? 'mlb' : 'pizarra', asOf: x.asOf || null,
+      G: (xb.G || 0) + (b.G || 0), AB, H: Hh, HR: (xb.HR || 0) + (b.HR || 0), RBI: (xb.RBI || 0) + (b.RBI || 0), BB: (xb.BB || 0) + (b.BB || 0), SO: (xb.SO || 0) + (b.SO || 0),
+      AVE: fmtAvg(avg).replace('—', '.000'),
+      OUTS, IP: fmtIP(OUTS), ER, ERA: era === Infinity ? '∞' : fmt2(era), W: (xp.W || 0) + (p.W || 0), L: (xp.L || 0) + (p.L || 0), SV: (xp.SV || 0) + (p.SV || 0),
+      PSO: (xp.SO || 0) + (p.SO || 0), PBB: (xp.BB || 0) + (p.BB || 0),
+    };
+  }
+  const api = { hitter, posLabel, seasonLine, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LP = root.LP || {}; root.LP.engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

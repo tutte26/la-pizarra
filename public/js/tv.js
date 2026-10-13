@@ -50,15 +50,16 @@
   function batterCard(g, st) {
     const p = st.batter; if (!p) return '';
     const pl = S.player(p), T = team(g, st.offense);
-    const b = st.bat[p]; const a = S.agg(g.champ, g.cat).bat[p];
+    const b = st.bat[p]; const ss = S.season ? S.season(p) : null;
     const today = b && b.PA ? `Hoy ${b.H}-${b.AB}${b.HR ? ', ' + b.HR + ' HR' : ''}${b.RBI ? ', ' + b.RBI + ' CI' : ''}${b.BB ? ', ' + b.BB + ' BB' : ''}` : 'Primer turno del juego';
-    const season = a && a.AB ? `AVE ${E.fmtAvg(E.batRates(a).AVG)} · HR ${a.HR} · CI ${a.RBI}` : '';
+    const season = ss && ss.AB ? `AVE ${ss.AVE} · HR ${ss.HR} · CI ${ss.RBI}` : '';
     return `<div class="tv-tab" style="background:${esc(T.color)}">AL BATE</div><div class="tv-bbody"><div class="tv-bname"><span class="tv-num">${esc(pl.num)}</span>${esc(pl.name)}</div><div class="tv-bline">${esc(pl.pos)} · Batea ${esc(U().HANDS[pl.bats].toLowerCase())} · ${esc(today)}${season ? ' · ' + esc(season) : ''}</div></div>`;
   }
   function pitchStrip(g, st) {
     const p = st.curPitcher; if (!p || g.status !== 'live') return '';
     const x = st.pit[p];
-    return `<span class="tv-plab">P</span><b>${esc(S.lastName(p))}</b><span>${x ? x.NP : 0} lanz.</span><span>${x ? E.fmtIP(x.OUTS) : '0.0'} IP</span><span>${x ? x.SO : 0} K</span>`;
+    const ss = S.season ? S.season(p) : null;
+    return `<span class="tv-plab">P</span><b>${esc(S.lastName(p))}</b><span>${x ? x.NP : 0} lanz.</span><span>${x ? E.fmtIP(x.OUTS) : '0.0'} IP</span><span>${x ? x.SO : 0} K</span>${ss && ss.OUTS ? `<span>EFE ${esc(ss.ERA)}</span>` : ''}`;
   }
 
   function show(id, html, ms) {

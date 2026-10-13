@@ -218,6 +218,14 @@
     users: () => D.users,
     names, short, lastName,
     state: g => cached('st:' + g.id + ':' + (g.events || []).length, () => E.replay(g, names, cat(g.champ, g.cat))),
+    // Temporada para la transmisión: importado de MLB (player.ext) + lo anotado aquí desde ese día
+    season: pid => {
+      const pl = store.player(pid); if (!pl) return null;
+      const t = store.team(pl.team); if (!t) return E.seasonLine(pl, null, null, 9);
+      const k = cat(t.champ, t.cat) || {}; const since = pl.ext && pl.ext.asOf;
+      const a = since ? cached('aggSince:' + t.champ + t.cat + since, () => E.aggregate(store.games({ champ: t.champ, cat: t.cat }).filter(g => g.date >= since), names, k)) : store.agg(t.champ, t.cat);
+      return E.seasonLine(pl, a.bat[pid], a.pit[pid], k.eraBase);
+    },
     agg: (champId, catId) => cached('agg:' + champId + catId, () => E.aggregate(store.games({ champ: champId, cat: catId }), names, cat(champId, catId))),
     standings: (champId, catId, group) => cached('std:' + champId + catId + group, () => E.standings(store.games({ champ: champId, cat: catId }).filter(g => !group || g.group === group), store.teams(champId, catId).filter(t => !group || t.group === group), cat(champId, catId))),
     teamRecord: teamId => { const t = D.teams[teamId]; if (!t) return null; return store.standings(t.champ, t.cat, t.group).find(r => r.team.id === teamId); },
