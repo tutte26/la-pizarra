@@ -1,0 +1,38 @@
+name: Explorar (temporal)
+on:
+  push:
+    branches: [scraper-dev]
+permissions:
+  contents: write
+jobs:
+  explorar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Descargar juegos de prueba de la temporada pasada
+        run: |
+          mkdir out
+          cat > dl.mjs <<'JS'
+          import fs from 'fs'; import zlib from 'zlib';
+          const j = await (await fetch('https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=135&startDate=2025-10-01&endDate=2026-02-15')).json();
+          const all = (j.dates || []).flatMap(d => d.games).filter(g => g.status.abstractGameState === 'Final' && g.status.detailedState !== 'Postponed');
+          const types = {}; all.forEach(g => types[g.gameType] = (types[g.gameType] || 0) + 1);
+          const pick = all.filter((g, i) => i % 6 === 0 || g.gameType !== 'R' && i % 3 === 0).slice(0, 70);
+          const log = { total: all.length, types, picked: pick.length, games: [] };
+          for (const g of pick) {
+            const r = await fetch(`https://statsapi.mlb.com/api/v1.1/game/${g.gamePk}/feed/live`);
+            const t = await r.text();
+            fs.writeFileSync(`out/${g.gamePk}.json.gz`, zlib.gzipSync(t));
+            log.games.push([g.gamePk, g.officialDate, g.gameType, g.teams.away.team.name, g.teams.home.team.name, g.status.detailedState, r.status, t.length]);
+          }
+          fs.writeFileSync('out/_index.json', JSON.stringify(log, null, 1));
+          JS
+          node dl.mjs; du -sh out
+      - name: Guardar en la rama scraper-out
+        run: |
+          cd out
+          git init -q -b scraper-out
+          git config user.name "explorador"; git config user.email "explorador@users.noreply.github.com"
+          git add -A && git commit -qm "juegos de prueba $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" scraper-out
