@@ -7,7 +7,10 @@
   const E = window.LP.engine, S = window.LP.store;
   const U = () => window.LP.ui;
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const POS_LIST = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'BA'];
+  const POS_LIST = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'BA'];
+  const HIT = cat => LP.engine.hitter(cat); // 'dh' | 'ba' | 'none'
+  const XTRA = cat => (HIT(cat) === 'dh' ? 'DH' : 'BA');
+  const HIT_TXT = { dh: 'Esta categoría juega con bateador designado (DH): batea por el lanzador, y el lanzador no batea. Son 9 en el orden.', ba: 'Esta categoría juega con bateador asignado (BA): un bateador más en el orden, y el lanzador también batea. Son 10 en el orden.', none: 'En esta categoría no hay bateador extra: el lanzador batea y va en el orden con la posición P.' };
   const BASE = E.BASE;
 
   const sc = { user: null, draft: {}, tab: {}, deskCat: null, setup: {}, close: {}, edit: {}, resetArmed: false, newsEdit: false };
@@ -135,7 +138,7 @@
 
   // ---------- Preparar el juego ----------
   // Lee un roster pegado: una línea por pelotero, por ejemplo "13 Salvador Pérez C D/D" o copiado de Excel
-  const POS_ALIAS = { DH: 'BA', BD: 'BA', BA: 'BA', OF: 'OF', IF: 'IF', INF: 'IF', UT: 'UT', SP: 'P', RP: 'P', LHP: 'P', RHP: 'P', JC: 'UT', JA: 'UT', LD: 'UT' };
+  const POS_ALIAS = { DH: 'DH', BD: 'DH', BA: 'BA', OF: 'OF', IF: 'IF', INF: 'IF', UT: 'UT', SP: 'P', RP: 'P', LHP: 'P', RHP: 'P', JC: 'UT', JA: 'UT', LD: 'UT' };
   const HAND = c => ({ D: 'D', R: 'D', Z: 'Z', L: 'Z', I: 'Z', A: 'A', S: 'A', B: 'A' }[String(c).toUpperCase()] || null);
   function parseRoster(text) {
     const out = [], bad = [];
@@ -155,7 +158,7 @@
       const name = toks.join(' ').replace(/\s+/g, ' ').trim();
       if (!name || name.length < 3) { bad.push(raw); return; }
       const nice = name.split(' ').map(w => w.charAt(0).toLocaleUpperCase('es') + w.slice(1)).join(' ');
-      out.push({ num: num ? +num : '', name: nice, pos: pos === 'BA' ? 'UT' : (pos || 'UT'), lpos: pos || '', bats: bats || 'D', throws: throws || 'D' });
+      out.push({ num: num ? +num : '', name: nice, pos: pos === 'BA' || pos === 'DH' ? 'UT' : (pos || 'UT'), lpos: pos || '', bats: bats || 'D', throws: throws || 'D' });
     });
     return { players: out, bad };
   }
@@ -168,8 +171,9 @@
     const field = need.map(pos => ({ p: take(pos), pos }));
     field.forEach(f => { if (!f.p) { const p = ps.find(x => !used.has(x.id) && x.pos !== 'P'); if (p) { used.add(p.id); f.p = p.id; } } });
     const lineup = [field[7], field[3], field[5], field[1], field[2], field[6], field[0], field[4]];
-    if (cat.dh) { const dh = ps.find(x => !used.has(x.id) && x.pos !== 'P'); if (dh) used.add(dh.id); lineup.splice(3, 0, { p: dh ? dh.id : '', pos: 'BA' }); }
-    else lineup.push({ p: sp, pos: 'P' });
+    const hm = HIT(cat);
+    if (hm !== 'dh') lineup.push({ p: sp, pos: 'P' });
+    if (hm !== 'none') { const x = ps.find(q => !used.has(q.id) && q.pos !== 'P'); if (x) used.add(x.id); lineup.splice(3, 0, { p: x ? x.id : '', pos: XTRA(cat) }); }
     return { lineup, pitcher: sp };
   }
   function setupState(g) {
@@ -178,7 +182,7 @@
     const A = suggestLineup(S.team(g.away), cat), H = suggestLineup(S.team(g.home), cat);
     const m = g.meta || {};
     sc.setup[g.id] = {
-      lineups: { away: (g.lineups && g.lineups.away && g.lineups.away.length) ? g.lineups.away.map(x => ({ ...x })) : A.lineup, home: (g.lineups && g.lineups.home && g.lineups.home.length) ? g.lineups.home.map(x => ({ ...x })) : H.lineup },
+      lineups: { away: (g.lineups && g.lineups.away && g.lineups.away.length) ? g.lineups.away.map(x => ({ ...x, pos: E.posLabel(x.pos, cat) })) : A.lineup, home: (g.lineups && g.lineups.home && g.lineups.home.length) ? g.lineups.home.map(x => ({ ...x, pos: E.posLabel(x.pos, cat) })) : H.lineup },
       pitchers: { away: (g.pitchers && g.pitchers.away) || A.pitcher, home: (g.pitchers && g.pitchers.home) || H.pitcher },
       info: { date: g.date, time: g.time, stadium: g.stadium },
       paste: { away: '', home: '' },
@@ -189,12 +193,16 @@
   function lineupProblems(g, side, stp) {
     const cat = catOf(g), L = stp.lineups[side], probs = [];
     const T = S.team(g[side]);
-    const need = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', cat.dh ? 'BA' : 'P'];
-    need.forEach(pos => { const n = L.filter(x => x.pos === pos).length; if (n === 0) probs.push(`Falta el ${pos === 'BA' ? 'bateador asignado (BA)' : pos}.`); if (n > 1) probs.push(`Hay más de un ${pos}.`); });
+    const hm = HIT(cat);
+    const need = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'].concat(hm === 'dh' ? ['DH'] : hm === 'ba' ? ['P', 'BA'] : ['P']);
+    need.forEach(pos => { const n = L.filter(x => x.pos === pos).length; if (n === 0) probs.push(`Falta el ${pos === 'BA' ? 'bateador asignado (BA)' : pos === 'DH' ? 'bateador designado (DH)' : pos}.`); if (n > 1) probs.push(`Hay más de un ${pos}.`); });
+    if (hm !== 'ba' && L.some(x => x.pos === 'BA')) probs.push('Esta categoría no usa bateador asignado (BA).');
+    if (hm !== 'dh' && L.some(x => x.pos === 'DH')) probs.push('Esta categoría no usa bateador designado (DH).');
+    const want = hm === 'ba' ? 10 : 9; if (L.length !== want && !L.some(x => !x.p)) probs.push(`El orden al bate debe tener ${want} bateadores (tiene ${L.length}).`);
     if (L.some(x => !x.p)) probs.push('Hay turnos sin pelotero.');
     if (!stp.pitchers[side]) probs.push('Falta el lanzador abridor.');
     const ids = L.map(x => x.p).filter(Boolean); if (new Set(ids).size !== ids.length) probs.push('Hay un pelotero repetido en el orden al bate.');
-    if (cat.dh) { if (ids.includes(stp.pitchers[side])) probs.push('Con bateador asignado, el lanzador abridor no batea: quítalo del orden.'); if (L.some(x => x.pos === 'P')) probs.push('Con bateador asignado no va un P en el orden al bate.'); }
+    if (hm === 'dh') { if (ids.includes(stp.pitchers[side])) probs.push('Con bateador designado, el lanzador abridor no batea: quítalo del orden.'); if (L.some(x => x.pos === 'P')) probs.push('Con bateador designado no va un P en el orden al bate.'); }
     else { const pl = L.find(x => x.pos === 'P'); if (pl && pl.p !== stp.pitchers[side]) probs.push('El P del orden al bate debe ser el lanzador abridor.'); }
     return probs.map(p => T.abbr + ': ' + p);
   }
@@ -208,8 +216,8 @@
         <textarea class="input" rows="6" data-paste="${side}" placeholder="13 Salvador Pérez C D/D\n27 José Altuve 2B D/D\n58 Pablo López P D/D">${esc(stp.paste[side])}</textarea>
         <div class="row" style="margin-top:8px"><button class="btn sm navy" data-sc="addroster" data-side="${side}">Agregar al roster</button><span class="muted" style="font-size:13px">También puedes agregar peloteros durante el juego desde «Cambios».</span></div></details>`;
       return `<section class="card stack"><div class="row">${U().crest(T, 'sm')}<h3 style="font-size:22px">${esc(T.name)}</h3><span class="muted">${side === 'away' ? 'Visitante · batea primero' : 'Home club'}</span></div>${pasteBox}
-        <div class="lineup-grid">${stp.lineups[side].map((x, i) => `<div class="slot"><b>${i + 1}</b><select class="input" data-ls="${side}|${i}|p" aria-label="Turno ${i + 1}">${opts(x.p)}</select><select class="input" data-ls="${side}|${i}|pos" aria-label="Posición del turno ${i + 1}">${POS_LIST.filter(p => cat.dh || p !== 'BA').map(p => `<option ${p === x.pos ? 'selected' : ''}>${p}</option>`).join('')}</select></div>`).join('')}</div>
-        <div class="row"><button class="btn sm" data-sc="addslot" data-side="${side}">+ Bateador</button>${stp.lineups[side].length > 9 ? `<button class="btn sm" data-sc="rmslot" data-side="${side}">Quitar el último</button>` : ''}</div>
+        <div class="lineup-grid">${stp.lineups[side].map((x, i) => `<div class="slot"><b>${i + 1}</b><select class="input" data-ls="${side}|${i}|p" aria-label="Turno ${i + 1}">${opts(x.p)}</select><select class="input" data-ls="${side}|${i}|pos" aria-label="Posición del turno ${i + 1}">${POS_LIST.filter(p => (p !== 'BA' || HIT(cat) === 'ba') && (p !== 'DH' || HIT(cat) === 'dh') || p === x.pos).map(p => `<option ${p === x.pos ? 'selected' : ''}>${p}</option>`).join('')}</select></div>`).join('')}</div>
+        <div class="row"><button class="btn sm" data-sc="addslot" data-side="${side}">+ Bateador</button>${stp.lineups[side].length > (HIT(cat) === 'ba' ? 10 : 9) ? `<button class="btn sm" data-sc="rmslot" data-side="${side}">Quitar el último</button>` : ''}</div>
         <div class="field-row"><label for="sp-${side}">Lanzador abridor</label><select class="input" id="sp-${side}" data-pitcher="${side}">${opts(stp.pitchers[side])}</select></div></section>`;
     };
     const m = stp.meta;
@@ -217,7 +225,7 @@
     const inp = (k, label, type) => `<div class="field-row"><label for="mt-${k}">${label}</label><input class="input" id="mt-${k}" ${type ? `type="${type}"` : ''} data-meta="${k}" value="${esc(m[k])}"></div>`;
     return `${scHeader('Preparar el juego ' + g.num, esc(S.team(g.away).abbr) + ' en ' + esc(S.team(g.home).abbr))}
       <a class="link" href="#/anotador">← Mis juegos</a>
-      <p class="muted" style="margin:0">${cat.dh ? 'Esta categoría juega con bateador asignado (BA): el lanzador no batea.' : 'En esta categoría el lanzador batea: va en el orden con la posición P.'} Ya te propongo un orden a partir del roster; cámbialo como lo entregó cada manager.</p>
+      <p class="muted" style="margin:0">${HIT_TXT[HIT(cat)]} Ya te propongo un orden a partir del roster; cámbialo como lo entregó cada manager.</p>
       <div class="grid setup-grid">${sideCard('away')}${sideCard('home')}</div>
       <section class="card stack"><div class="eyebrow">Datos del juego</div><div class="grid tech-form"><div class="field-row"><label for="gi-date">Fecha</label><input class="input" id="gi-date" type="date" data-info="date" value="${esc(stp.info.date)}"></div><div class="field-row"><label for="gi-time">Hora</label><input class="input" id="gi-time" type="time" data-info="time" value="${esc(stp.info.time)}"></div><div class="field-row"><label for="gi-st">Estadio</label><input class="input" id="gi-st" data-info="stadium" value="${esc(stp.info.stadium)}"></div></div><div><button class="btn sm" data-sc="saveinfo">Guardar fecha, hora y estadio</button></div></section>
       <section class="card stack"><div class="eyebrow">Datos técnicos</div><div class="grid tech-form">${inp('start', 'Hora de inicio', 'time')}${inp('ppal', 'Árbitro principal')}${inp('b1', 'Árbitro de 1B')}${inp('b2', 'Árbitro de 2B')}${inp('b3', 'Árbitro de 3B')}${inp('oficial', 'Anotador oficial')}${inp('auxiliar', 'Anotador auxiliar')}</div></section>
@@ -462,7 +470,7 @@
       <section class="card stack"><h4 class="ch-h">Corredor emergente · ${esc(OT.abbr)}</h4>${runOpts ? `<div class="field-row"><label for="chRunBase">Corre por</label><select class="input" id="chRunBase">${runOpts}</select></div><div class="field-row"><label for="chRun">Entra</label><select class="input" id="chRun">${benchOpts(off)}</select></div><button class="btn navy" data-sc="subrun">Hacer el cambio</button>` : '<p class="muted" style="margin:0">No hay corredores en base.</p>'}</section>
       <section class="card stack"><h4 class="ch-h">Cambio defensivo</h4><div class="field-row"><label for="chDefTeam">Equipo</label><select class="input" id="chDefTeam" data-sc-change="defteam"><option value="${def}">${esc(DT.name)} (a la defensa)</option><option value="${off}">${esc(OT.name)}</option></select></div>
         <div class="field-row"><label for="chDefSlot">Turno</label><select class="input" id="chDefSlot">${slotOpts(def)}</select></div>
-        <div class="field-row"><label for="chDefPos">Nueva posición</label><select class="input" id="chDefPos">${POS_LIST.filter(p => p !== 'P' && p !== 'BA').map(p => `<option>${p}</option>`).join('')}</select></div>
+        <div class="field-row"><label for="chDefPos">Nueva posición</label><select class="input" id="chDefPos">${POS_LIST.filter(p => p !== 'P' && p !== 'BA' && p !== 'DH').map(p => `<option>${p}</option>`).join('')}</select></div>
         <div class="field-row"><label for="chDefP">Pelotero</label><select class="input" id="chDefP"><option value="">El mismo (solo cambia de posición)</option>${benchOpts(def)}</select></div><button class="btn navy" data-sc="subdef">Hacer el cambio</button></section>
       <section class="card stack"><h4 class="ch-h">Pelotero nuevo en el roster</h4><p class="legend" style="margin:0">Para un relevista o emergente que no estaba en el roster.</p>
         <div class="field-row"><label for="npTeam">Equipo</label><select class="input" id="npTeam"><option value="${esc(g[def])}">${esc(DT.name)}</option><option value="${esc(g[off])}">${esc(OT.name)}</option></select></div>
@@ -635,11 +643,12 @@
         const cat = catOf(g);
         if (stp.lineups[side].every(x => !x.p)) {
           // Lineup vacío: se arma en el mismo orden en que se pegó (como lo anuncian por TV o radio)
-          const bats = players.map((pl, i) => ({ pl, id: ids[i] })).filter(x => x.pl.pos !== 'P' || (!cat.dh && x.pl.lpos === 'P' && false));
-          const order = bats.slice(0, cat.dh ? 9 : 8).map(x => ({ p: x.id, pos: x.pl.lpos === 'BA' ? 'BA' : (POS_LIST.includes(x.pl.pos) && x.pl.pos !== 'P' ? x.pl.pos : 'UT') }));
+          const hm = HIT(cat);
+          const bats = players.map((pl, i) => ({ pl, id: ids[i] })).filter(x => x.pl.pos !== 'P');
+          const order = bats.slice(0, hm === 'none' ? 8 : 9).map(x => ({ p: x.id, pos: (x.pl.lpos === 'BA' || x.pl.lpos === 'DH') ? XTRA(cat) : (POS_LIST.includes(x.pl.pos) && x.pl.pos !== 'P' ? x.pl.pos : 'UT') }));
           const sp = players.findIndex(pl => pl.pos === 'P');
           if (sp >= 0) stp.pitchers[side] = ids[sp];
-          if (!cat.dh && stp.pitchers[side]) order.push({ p: stp.pitchers[side], pos: 'P' });
+          if (hm !== 'dh' && stp.pitchers[side]) order.push({ p: stp.pitchers[side], pos: 'P' });
           if (order.length >= 9) stp.lineups[side] = order;
           else { const sug = suggestLineup(S.team(g[side]), cat); stp.lineups[side] = sug.lineup; if (!stp.pitchers[side]) stp.pitchers[side] = sug.pitcher; }
         } else {

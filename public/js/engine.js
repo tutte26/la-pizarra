@@ -6,6 +6,13 @@
 
   // ---------- Catálogos ----------
   const POS = ['', 'P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+  // Bateador extra de la categoría:
+  //  'dh'   bateador designado (DH): batea por el lanzador; el lanzador no batea (béisbol profesional).
+  //  'ba'   bateador asignado (BA): un bateador más en el orden; el lanzador también batea (10 en el orden).
+  //  'none' sin bateador extra: el lanzador batea.
+  const hitter = cat => (cat && cat.hitter) || (cat && cat.dh ? 'dh' : 'none');
+  // Posición para mostrar: en categorías con DH, los juegos viejos guardaron 'BA' para el designado
+  const posLabel = (pos, cat) => (pos === 'BA' && hitter(cat) === 'dh' ? 'DH' : pos);
   const POS_NUM = { P: 1, C: 2, '1B': 3, '2B': 4, '3B': 5, SS: 6, LF: 7, CF: 8, RF: 9 };
   const BASE = ['', '1B', '2B', '3B', 'home'];
   const DIR = { LF: 'el left field', CF: 'el center field', RF: 'el right field', IF: 'el cuadro' };
@@ -591,7 +598,7 @@
     return null;
   }
 
-  const api = { POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
+  const api = { hitter, posLabel, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LP = root.LP || {}; root.LP.engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
