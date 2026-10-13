@@ -74,7 +74,7 @@ Reglas de cada categoría (configurables en Administración): innings, bateador 
 
 ## Importador diario (LVBP desde MLB)
 
-`tools/importar/importar.mjs`, corrido por `.github/workflows/importar.yml` todos los días a las 5:00 am (Venezuela), con el botón «Run workflow» en GitHub → Actions, y cuando cambia el importador. Lee el sistema público de estadísticas de MLB (statsapi.mlb.com, sportId 17, liga 135) y escribe en Supabase como el usuario **Importador** (`jmarvalvargas+importador@gmail.com`, rol anotador con acceso LVBP; contraseña en el secreto `LP_IMPORT_PASSWORD`; nunca la clave secreta).
+`tools/importar/importar.mjs`, corrido por `.github/workflows/importar.yml` todos los días a las 2:00 am y a las 4:00 pm (Venezuela), con el botón «Run workflow» en GitHub → Actions, y cuando cambia el importador. Lee el sistema público de estadísticas de MLB (statsapi.mlb.com, sportId 17, liga 135) y escribe en Supabase como el usuario **Importador** (`jmarvalvargas+importador@gmail.com`, rol anotador con acceso LVBP; contraseña en el secreto `LP_IMPORT_PASSWORD`; nunca la clave secreta).
 
 - **Rosters:** peloteros activos de los 8 equipos (MLB 692 ZUL, 693 LAR, 694 ANZ, 695 CAR, 696 MAG, 697 MAR, 698 LAG, 699 ARA). Empareja por `mlb` o por nombre sin acentos; nunca toca peloteros `provisional`. Quien sale del roster activo queda «de baja».
 - **Estadísticas de temporada** en `player.ext` = `{ mlb, asOf, bat: {G, AB, H, HR, RBI, ...}, pit: {OUTS, ER, ERA, W, L, SV, ...} }`. `asOf` es el primer día que NO está incluido en esos totales. `LP.store.season(pid)` (y `LP.engine.seasonLine`) suma `ext` + lo anotado en La Pizarra desde `asOf` (incluido el juego en curso). Si el equipo está jugando cuando corre, no se tocan sus estadísticas.
