@@ -448,6 +448,8 @@
       if (s.pitcher[t] && !s.appeared[t].includes(s.pitcher[t])) { /* lanzador sin turno al bate (con bateador asignado) */ }
     });
     (game.events || []).forEach((ev, i) => { s._i = i; apply(s, ev, names, cfg); });
+    // conteo oficial de lanzamientos (lo agrega el importador a los juegos anotados a mano; las jugadas no cambian)
+    if (game.npOverride) Object.entries(game.npOverride).forEach(([p, v]) => { const ps = s.pit[p]; if (ps && v) { if (v.NP != null) ps.NP = v.NP; if (v.STR != null) ps.STR = v.STR; } });
     const t = offense(s);
     s.offense = t; s.defense = defense(s);
     const L = s.lineup[t];
