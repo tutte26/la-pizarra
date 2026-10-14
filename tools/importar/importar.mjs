@@ -31,7 +31,7 @@ const STADIUM = {
 const POS = { P: 'P', TWP: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 'SS', LF: 'LF', CF: 'CF', RF: 'RF', OF: 'OF', IF: 'IF', DH: 'UT', UT: 'UT' };
 const HAND = { R: 'D', L: 'Z', S: 'A', B: 'A' };
 
-const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, results: { imported: [], failed: [], pending: 0 }, errors: [] };
+const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, results: { imported: [], failed: [], pending: 0 }, pitchCounts: { fixed: [], same: 0, skipped: [] }, errors: [] };
 const CARIBES = `${CHAMP}-${CAT}-ANZ`; // los juegos de Caribes los anota el dueño jugada por jugada
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const keyName = s => norm(s).split(' ').filter(w => !['jr', 'sr', 'ii', 'iii'].includes(w)).join(' ');
@@ -233,6 +233,34 @@ async function importResults(games, players, sched, cat, teamName) {
   return { games: out, players: newPlayers };
 }
 
+// ---------- 5: conteo oficial de lanzamientos en los juegos anotados a mano ----------
+// Solo agrega game.npOverride (lanzamientos y strikes por pitcher). Nunca cambia las jugadas.
+async function syncPitchCounts(games, players, sched, cat) {
+  const out = [];
+  const mg = (sched.dates || []).flatMap(d => d.games).filter(m => m.status.abstractGameState === 'Final' && tid(m.teams.away.team.id) && tid(m.teams.home.team.id));
+  const byMlb = {}; players.forEach(p => { if (p.mlb) (byMlb[p.mlb] = byMlb[p.mlb] || []).push(p.id); });
+  for (const g of games) {
+    if (g.status !== 'final' || g.imported || !(g.events || []).length || g.npSynced) continue;
+    const cands = mg.filter(m => m.gamePk === g.mlbPk || ((m.officialDate === g.date) && tid(m.teams.away.team.id) === g.away && tid(m.teams.home.team.id) === g.home));
+    const m = cands.find(x => x.gamePk === g.mlbPk) || (cands.length === 1 ? cands[0] : null);
+    if (!m) continue;
+    let feed;
+    try { feed = await getJSON(`${MLB}/api/v1.1/game/${m.gamePk}/feed/live`, `feed${m.gamePk}.json`); } catch (e) { log.pitchCounts.skipped.push(`${g.num}: no se pudo leer MLB`); continue; }
+    const st = E.replay({ ...g, npOverride: null }, x => x, cat), ls = feed.liveData.linescore.teams;
+    if (st.score.away !== ls.away.runs || st.score.home !== ls.home.runs) { log.pitchCounts.skipped.push(`${g.num}: el marcador no coincide con MLB (${st.score.away}-${st.score.home} vs ${ls.away.runs}-${ls.home.runs})`); continue; }
+    const ov = {}; const txt = [];
+    ['away', 'home'].forEach(side => Object.values(feed.liveData.boxscore.teams[side].players).forEach(bp => {
+      const q = (bp.stats || {}).pitching || {}; if (!q.numberOfPitches) return;
+      const id = (byMlb[bp.person.id] || []).find(x => st.pit[x]); const mine = id && st.pit[id]; if (!mine) return; // el registro que está en este juego
+      if (mine.NP !== q.numberOfPitches || (q.strikes != null && mine.STR !== q.strikes)) { ov[id] = { NP: q.numberOfPitches, STR: q.strikes != null ? q.strikes : mine.STR }; txt.push(`${bp.person.fullName} ${mine.NP}→${q.numberOfPitches}`); }
+    }));
+    g.mlbPk = g.mlbPk || m.gamePk; g.npSynced = today; g.updatedAt = Date.now();
+    if (Object.keys(ov).length) { g.npOverride = ov; log.pitchCounts.fixed.push(`${g.num}: ${txt.join(', ')}`); } else log.pitchCounts.same++;
+    out.push(g);
+  }
+  return out;
+}
+
 // ---------- Principal ----------
 (async () => {
   try {
@@ -251,6 +279,7 @@ async function importResults(games, players, sched, cat, teamName) {
     const R = await importResults(games, players, sched, cat, teamName);
     const allP = new Map(P.map(p => [p.id, p])); R.players.forEach(p => allP.set(p.id, p));
     const allG = new Map(G.map(g => [g.id, g])); R.games.forEach(g => allG.set(g.id, g));
+    (await syncPitchCounts(games, players, sched, cat)).forEach(g => allG.set(g.id, g));
     await upsert('players', [...allP.values()].map(p => ({ id: p.id, team_id: p.team, data: p })));
     await upsert('games', [...allG.values()].map(g => ({ id: g.id, champ_id: g.champ, cat_id: g.cat, data: g })));
     log.after = { players: players.length, games: games.length, playersWritten: allP.size, gamesWritten: allG.size, resultsImported: R.games.length };
