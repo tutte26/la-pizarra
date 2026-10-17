@@ -32,7 +32,8 @@ const POS = { P: 'P', TWP: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 
 const HAND = { R: 'D', L: 'Z', S: 'A', B: 'A' };
 
 const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, results: { imported: [], failed: [], pending: 0 }, pitchCounts: { fixed: [], same: 0, skipped: [] }, errors: [] };
-const CARIBES = `${CHAMP}-${CAT}-ANZ`; // los juegos de Caribes los anota el dueño jugada por jugada
+const CARIBES = `${CHAMP}-${CAT}-ANZ`;
+const IMPORT_VER = 2; // al mejorar el convertidor se sube: los juegos importados con una versión anterior se vuelven a convertir // los juegos de Caribes los anota el dueño jugada por jugada
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const keyName = s => norm(s).split(' ').filter(w => !['jr', 'sr', 'ii', 'iii'].includes(w)).join(' ');
 const shortKey = s => { const w = keyName(s).split(' '); return w.length > 1 ? w[0][0] + ' ' + w[w.length - 1] : w[0]; };
@@ -184,7 +185,8 @@ async function importResults(games, players, sched, cat, teamName) {
     const away = tid(m.teams.away.team.id), home = tid(m.teams.home.team.id);
     if (away === CARIBES || home === CARIBES) continue;
     const g = games.find(x => x.mlbPk === m.gamePk);
-    if (!g || g.status !== 'scheduled' || (g.events || []).length || g.lineups) continue; // ya importado o anotado a mano
+    const redo = g && g.imported === 'mlb' && (g.importVer || 1) < IMPORT_VER; // importado con un convertidor anterior
+    if (!g || (!redo && (g.status !== 'scheduled' || (g.events || []).length || g.lineups))) continue; // ya importado o anotado a mano
     log.results.pending++;
     let feed;
     try { feed = await getJSON(`${MLB}/api/v1.1/game/${m.gamePk}/feed/live`, `feed${m.gamePk}.json`); }
@@ -219,7 +221,7 @@ async function importResults(games, players, sched, cat, teamName) {
       const off = {}; (feed.liveData.boxscore.officials || []).forEach(o => { off[o.officialType] = o.official.fullName; });
       const st = feed.gameData.datetime && feed.gameData.datetime.dateTime ? caracas(feed.gameData.datetime.dateTime).time : g.time;
       draft.meta = { start: st, umps: { ppal: off['Home Plate'] || '', b1: off['First Base'] || '', b2: off['Second Base'] || '', b3: off['Third Base'] || '' }, scorers: {} };
-      draft.imported = 'mlb'; draft.updatedAt = Date.now();
+      draft.imported = 'mlb'; draft.importVer = IMPORT_VER; draft.updatedAt = Date.now();
       draft.news = E.chronicle(E.replay(draft, nameOf, cat), teamName(away), teamName(home), nameOf, cat);
       delete draft.postponed;
       Object.assign(g, draft); out.push(g);

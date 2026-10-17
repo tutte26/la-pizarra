@@ -169,7 +169,12 @@ export function convert(feed, pid, opts = {}) {
       const mp = play.matchup && play.matchup.pitcher && pid(play.matchup.pitcher.id);
       if (mp && curP[def] !== mp) { events.push({ t: 'sub', k: 'pit', team: def, p: mp }); curP[def] = mp; }
       const ev = { t: 'pa', r, mv, rbi: play.result.rbi || 0, bat: pid(play.matchup.batter.id) };
-      if (seq.length) ev.fs = (r === 'FO' || r === 'PF' || r === 'SF' ? 'F' : r === 'LO' ? 'L' : '') + seq.join('-');
+      if (r === 'K' || r === 'KC') {
+        // en el ponche la vía describe solo el out del bateador; el putout normal del catcher no se escribe
+        const bseg = paSegs.find(sg => !sg.movement.originBase && !sg.movement.start && sg.movement.isOut);
+        const bs = bseg ? (bseg.credits || []).filter(c => /^f_assist/.test(c.credit) || c.credit === 'f_putout').map(c => posNum(c.position)).filter(Boolean) : [];
+        if (bs.length > 1) { ev.fs = bs.join('-'); ev.d3 = true; }
+      } else if (seq.length) ev.fs = (r === 'FO' || r === 'PF' || r === 'SF' ? 'F' : r === 'LO' ? 'L' : '') + seq.join('-');
       if (ef.length) ev.ef = ef;
       if (cr.po.length || cr.a.length) ev.cr = cr;
       const loc = parseInt(hd.location, 10);
