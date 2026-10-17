@@ -413,12 +413,25 @@
   function fieldPad(g, st, d, wantsSeq, wantsErr) {
     const map = st.defMap[st.defense];
     const mode = wantsSeq ? (d.padMode === 'err' ? 'err' : 'seq') : 'err';
-    const cell = n => { const p = map[n]; return `<button class="fp" data-sc="pad" data-v="${n}"><b>${n}</b><span>${E.POS[n]}</span><small>${p ? esc(S.lastName(p).split(' ')[0]) : ''}</small></button>`; };
+    // Botones encima de su posición en el campo (mismas coordenadas que el campo de la izquierda)
+    const XY = { 1: [180, 226], 2: [180, 302], 3: [282, 194], 4: [228, 136], 5: [78, 194], 6: [132, 136], 7: [62, 80], 8: [180, 42], 9: [298, 80] };
+    const order = n => d.seq.map((x, i) => (x === n ? i + 1 : 0)).filter(Boolean);
+    const cell = n => { const p = map[n], o = order(n), er = d.ef.includes(n); const [x, y] = XY[n];
+      return `<button class="fp${o.length ? ' sel' : ''}${er ? ' err' : ''}" data-sc="pad" data-v="${n}" style="left:${(x / 360 * 100).toFixed(2)}%;top:${(y / 330 * 100).toFixed(2)}%" aria-label="${n} ${E.POS[n]}${p ? ' ' + esc(S.lastName(p)) : ''}">${o.length ? `<i>${o.join('·')}</i>` : ''}<b>${n}</b><span>${E.POS[n]}</span><small>${p ? esc(S.lastName(p).split(' ')[0]) : ''}</small></button>`; };
     const seqTxt = d.seq.length ? (d.mode === 'pa' ? fsString(d) : d.seq.join('-')) : '—';
     return `<div class="stack" style="gap:8px">
       <div class="row" style="justify-content:space-between"><div class="eyebrow">${mode === 'seq' ? 'Vía de la defensa' : 'Error de'}</div>${wantsSeq ? `<div class="seg"><button data-sc="padmode" data-v="seq" aria-pressed="${mode === 'seq'}">Vía</button><button data-sc="padmode" data-v="err" aria-pressed="${mode === 'err'}">Error</button></div>` : ''}</div>
       <div class="pad-out"><span>Vía: <b>${esc(seqTxt)}</b></span><span>Error: <b>${d.ef.length ? d.ef.map(n => E.POS[n]).join(', ') : '—'}</b></span><button class="btn sm" data-sc="padback">⌫</button></div>
-      <div class="field-pad">${cell(7)}${cell(8)}${cell(9)}${cell(6)}<span></span>${cell(4)}${cell(5)}${cell(1)}${cell(3)}<span></span>${cell(2)}<span></span></div>
+      <div class="field-pad"><svg class="field fpad-bg" viewBox="0 0 360 330" aria-hidden="true">
+        <path class="grass" d="M180 312 L14 146 A 236 236 0 0 1 346 146 Z"/>
+        <path class="dirt" d="M180 296 L98 214 Q180 108 262 214 Z"/>
+        <path class="grass2" d="M180 262 L226 216 L180 170 L134 216 Z"/>
+        <path class="chalk" d="M180 272 L20 112 M180 272 L340 112"/>
+        <circle class="dirt" cx="180" cy="216" r="10"/>
+        <rect class="bag" x="226" y="210" width="11" height="11" transform="rotate(45 231.5 215.5)"/>
+        <rect class="bag" x="174.5" y="164" width="11" height="11" transform="rotate(45 180 169.5)"/>
+        <rect class="bag" x="123" y="210" width="11" height="11" transform="rotate(45 128.5 215.5)"/>
+        <path class="bag" d="M174 268 h12 v5 l-6 6 l-6 -6 z"/></svg>${[7, 8, 9, 6, 4, 5, 1, 3, 2].map(cell).join('')}</div>
       <p class="legend" style="margin:0">${mode === 'seq' ? (FLY[d.code] ? 'Toca quién atrapó el batazo (se anota F o L automáticamente) y, si hubo tiro, a quién se lo tiró.' : 'Toca en orden quién fildeó y a quién tiró. Ej.: SS y 1B = 6-3.') : 'Toca quién cometió el error.'}</p></div>`;
   }
   function confirmSection(g, st, d) {

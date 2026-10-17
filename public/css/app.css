@@ -427,8 +427,17 @@ textarea.input { border: 1px solid var(--line-2); border-radius: 10px; padding: 
 .chips.big button { min-height: 46px; padding: 9px 16px; font-size: 15px; }
 .chips.small button { min-height: 30px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; }
 .chips.small button[aria-pressed="true"] { background: var(--navy-2); }
-.field-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 420px; }
-.fp { min-height: 58px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--pad); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 4px; touch-action: manipulation; }
+/* Campo para marcar la jugada: cada botón encima de su posición */
+.field-pad { position: relative; width: 100%; max-width: 460px; aspect-ratio: 360 / 330; margin: 0 auto; }
+.field-pad .fpad-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp { position: absolute; transform: translate(-50%, -50%); width: clamp(52px, 17.5%, 84px); min-height: 48px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--paper); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 3px 2px; touch-action: manipulation; cursor: pointer; }
+.fp.sel { border: 2px solid var(--navy); background: var(--hover); }
+.fp.err { border: 2px solid var(--red); }
+.fp i { position: absolute; top: -9px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--navy); color: #fff; font: 800 11px/18px var(--font-display); font-style: normal; text-align: center; }
+.fp.err i { background: var(--red); }
+@media (max-width: 420px) { .fp { min-height: 44px; } .fp b { font-size: 19px; } .fp small { font-size: 10px; } }
+:root[data-theme="dark"] .fp.sel { border-color: var(--heading); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fp.sel { border-color: var(--heading); } }
 .fp b { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--heading); }
 .fp span { font-size: 11px; font-weight: 700; color: var(--red); }
 .fp small { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
