@@ -385,6 +385,8 @@
       SF: `${n} da elevado de sacrificio${at}${seq}`, SFE: `${n} da elevado de sacrificio y se embasa por error${err}`,
     };
     let text = T[ev.r] || (n + ': ' + R0.l.toLowerCase());
+    // tercer strike no atrapado y out con tiro o toque del catcher (K 2-3 / K 2)
+    if (R0.k && R0.bo && L.length && (ev.d3 || L.length > 1)) text += L.length > 1 ? `; tercer strike no atrapado, out en 1B (${L.join('-')})` : `; tercer strike no atrapado, lo toca el catcher (${L[0]}U)`;
     const parts = moveText(ev, names, counted);
     const bm = ev.mv.find(m => m.f === 0);
     if (bm && R0.g !== 'hit' && bm.to >= 2 && bm.to <= 3) parts.unshift('el bateador llega a ' + BASE[bm.to]);

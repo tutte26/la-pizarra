@@ -249,6 +249,10 @@
   const OPT_SEQ = ['FC', 'SH', 'SHFC', 'KFC'];
   const NEED_ERR = ['E', 'KE', 'SHE', 'SFE'];
   const FLY = { FO: 'F', PF: 'F', SF: 'F', SFE: 'F', LO: 'L' };
+  // Tercer strike no atrapado (Reglas 5.05 a 2 y 5.09 a 2): el bateador puede correr a 1B si está desocupada o hay dos outs
+  const isK = code => code === 'K' || code === 'KC';
+  const canRunOnK = st => !st.bases[0] || st.outs === 2;
+  const seqWanted = d => (d.mode === 'rn' ? !!RN_SEQ[d.rnKind] : (NEED_SEQ.includes(d.code) || OPT_SEQ.includes(d.code) || (d.drop3 && isK(d.code))));
   const RN_KINDS = [['SB', 'Base robada', 'runner'], ['CS', 'Out robando', 'runner'], ['PO', 'Pisicorre', 'runner'], ['WP', 'Wild pitch', 'all'], ['PB', 'Passed ball', 'all'], ['BK', 'Balk', 'all'], ['DI', 'Indiferencia', 'runner'], ['E', 'Avanza por error', 'runner'], ['OUT', 'Out en jugada', 'runner']];
   const RN_SEQ = { CS: 1, PO: 1, OUT: 1 };
 
@@ -268,6 +272,7 @@
   function buildEvent(g, st, d) {
     if (d.mode === 'rn') return { t: 'rn', k: d.rnKind, mv: d.mv || [], fs: d.seq.length ? d.seq.join('-') : undefined, ef: d.ef.length ? d.ef.slice() : undefined };
     const ev = { t: 'pa', r: d.code, bat: st.batter, mv: d.mv || [] };
+    if (d.drop3 && isK(d.code)) ev.d3 = true; // tercer strike no atrapado
     const fs = fsString(d); if (fs) ev.fs = fs;
     if (d.ef.length) ev.ef = d.ef.slice();
     if (d.dir) ev.dir = d.dir;
@@ -394,7 +399,8 @@
     if (R0.g === 'k') h += `<div class="chips">${['K', 'KC', 'KWP', 'KPB', 'KE', 'KFC'].map(c => `<button data-sc="code" data-v="${c}" aria-pressed="${d.code === c}">${SHORT[c]}</button>`).join('')}</div>`;
     if (d.code === 'BB' || d.code === 'IBB') h += `<div class="chips">${['BB', 'IBB'].map(c => `<button data-sc="code" data-v="${c}" aria-pressed="${d.code === c}">${SHORT[c]}</button>`).join('')}</div>`;
     if (R0.g === 'hit') h += `<div class="stack" style="gap:6px"><div class="eyebrow">¿Por dónde?</div><div class="chips big">${[['LF', 'Left field'], ['CF', 'Center field'], ['RF', 'Right field'], ['IF', 'Dentro del cuadro']].map(([k, l]) => `<button data-sc="dir" data-v="${k}" aria-pressed="${d.dir === k}">${l}</button>`).join('')}</div></div>`;
-    const wantsSeq = NEED_SEQ.includes(d.code) || OPT_SEQ.includes(d.code);
+    if (isK(d.code) && canRunOnK(st)) h += `<div class="stack" style="gap:6px"><div class="chips"><button data-sc="drop3" aria-pressed="${!!d.drop3}">Tercer strike no atrapado: corrió a 1B</button></div>${d.drop3 ? '<p class="legend" style="margin:0">Marca cómo lo sacaron out: <b>2-3</b> si el catcher tiró a primera, <b>2</b> si el catcher lo tocó. El ponche es igual para el lanzador. Si llegó a primera, escoge arriba «Ponche y se embasa…».</p>' : ''}</div>`;
+    const wantsSeq = seqWanted(d);
     const wantsErr = NEED_ERR.includes(d.code);
     if (wantsSeq || wantsErr || d.padMode === 'err') h += fieldPad(g, st, d, wantsSeq, wantsErr);
     else h += `<button class="linkbtn" data-sc="padmode" data-v="err">+ Hubo un error en la jugada</button>`;
@@ -432,7 +438,7 @@
         <rect class="bag" x="174.5" y="164" width="11" height="11" transform="rotate(45 180 169.5)"/>
         <rect class="bag" x="123" y="210" width="11" height="11" transform="rotate(45 128.5 215.5)"/>
         <path class="bag" d="M174 268 h12 v5 l-6 6 l-6 -6 z"/></svg>${[7, 8, 9, 6, 4, 5, 1, 3, 2].map(cell).join('')}</div>
-      <p class="legend" style="margin:0">${mode === 'seq' ? (FLY[d.code] ? 'Toca quién atrapó el batazo (se anota F o L automáticamente) y, si hubo tiro, a quién se lo tiró.' : 'Toca en orden quién fildeó y a quién tiró. Ej.: SS y 1B = 6-3.') : 'Toca quién cometió el error.'}</p></div>`;
+      <p class="legend" style="margin:0">${mode === 'seq' && isK(d.code) ? 'Tercer strike no atrapado: toca 2 y luego 3 si el catcher tiró a primera, o solo 2 si lo tocó.' : mode === 'seq' ? (FLY[d.code] ? 'Toca quién atrapó el batazo (se anota F o L automáticamente) y, si hubo tiro, a quién se lo tiró.' : 'Toca en orden quién fildeó y a quién tiró. Ej.: SS y 1B = 6-3.') : 'Toca quién cometió el error.'}</p></div>`;
   }
   function confirmSection(g, st, d) {
     const mv = d.mv || [];
@@ -574,7 +580,8 @@
   function chooseCode(g, code) {
     const d = draftOf(g.id);
     const st = workState(g);
-    const keepSeq = d.code && (FLY[d.code] === FLY[code]) && NEED_SEQ.concat(OPT_SEQ).includes(code);
+    const keepSeq = d.code && (FLY[d.code] === FLY[code]) && (NEED_SEQ.concat(OPT_SEQ).includes(code) || (d.drop3 && isK(code) && isK(d.code)));
+    if (!(isK(code) && isK(d.code))) d.drop3 = false;
     d.code = code; d.mode = 'pa'; d.showResults = true;
     if (!keepSeq) d.seq = [];
     if (!NEED_ERR.includes(code)) d.ef = d.padMode === 'err' ? d.ef : [];
@@ -686,13 +693,14 @@
       case 'padmode': d.padMode = t.dataset.v; rerender(); return;
       case 'pad': {
         const n = +t.dataset.v;
-        const wantsSeq = d.mode === 'rn' ? !!RN_SEQ[d.rnKind] : (NEED_SEQ.includes(d.code) || OPT_SEQ.includes(d.code));
+        const wantsSeq = seqWanted(d);
         const mode = wantsSeq && d.padMode !== 'err' ? 'seq' : 'err';
         if (mode === 'seq') { if (d.seq.length < 5) d.seq.push(n); }
         else { d.ef = d.ef.includes(n) ? d.ef.filter(x => x !== n) : d.ef.concat([n]); if (d.mode === 'pa' && !NEED_ERR.includes(d.code) && d.mv) { /* error adicional: los avances quedan a criterio del anotador */ } }
         rerender(); return;
       }
-      case 'padback': { const wantsSeq = d.mode === 'rn' ? !!RN_SEQ[d.rnKind] : (NEED_SEQ.includes(d.code) || OPT_SEQ.includes(d.code)); if (wantsSeq && d.padMode !== 'err') d.seq.pop(); else d.ef.pop(); rerender(); return; }
+      case 'drop3': d.drop3 = !d.drop3; d.seq = []; d.padMode = d.drop3 ? 'seq' : d.padMode; rerender(); return;
+      case 'padback': { const wantsSeq = seqWanted(d); if (wantsSeq && d.padMode !== 'err') d.seq.pop(); else d.ef.pop(); rerender(); return; }
       case 'mv': { const m = d.mv[+t.dataset.i]; m.to = +t.dataset.to; if (d.mode === 'pa') d.rbiTouched = false; rerender(); return; }
       case 'mvflag': { const m = d.mv[+t.dataset.i]; const f = t.dataset.f; m[f] = !m[f] || undefined; if (d.mode === 'pa') d.rbiTouched = false; rerender(); return; }
       case 'rbi': d.rbi = Math.max(0, Math.min(4, (d.rbi || 0) + +t.dataset.v)); d.rbiTouched = true; rerender(); return;
