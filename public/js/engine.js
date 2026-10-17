@@ -174,7 +174,7 @@
     s.lob[team] += s.bases.filter(Boolean).length;
     const label = (s.half === 0 ? 'Alto' : 'Bajo') + ' del ' + s.inning + '°';
     s.log.push({ inning: s.inning, half: s.half, sum: true, text: `Fin del ${label.toLowerCase()}: ${s.halfSum.R} C, ${s.halfSum.H} H, ${s.halfSum.E} E, ${s.bases.filter(Boolean).length} QB.` });
-    s.outs = 0; s.balls = 0; s.strikes = 0; s.seq = []; s.pitChange = null;
+    s.outs = 0; s.balls = 0; s.strikes = 0; s.seq = []; s.pitChange = null; s.batChange = null;
     s.bases = [null, null, null]; s.missed = 0; s.pitMissed = {};
     s.halfSum = { R: 0, H: 0, E: 0 };
     if (s.half === 0) { s.half = 1; s.line.home.push(0); }
@@ -222,6 +222,16 @@
     addFieldOuts(s, dteam, outsList.length);
     if (s.pitcher[dteam]) P(s, s.pitcher[dteam]).OUTS += outsList.length;
     const counted = runsCount ? scorers : [];
+    // Regla 9.16(g): a cada lanzador se le carga el NÚMERO de corredores que dejó en base, no corredores en particular.
+    // Si anota un corredor de un lanzador posterior mientras queda en base uno de un lanzador anterior, la carrera es del anterior
+    // y el que queda en base pasa a ser del posterior.
+    const order = s.pitchersUsed[dteam] || [];
+    counted.forEach(sc => {
+      const ri = order.indexOf(sc.r.resp); if (ri < 0) return;
+      let best = null, bi = ri;
+      nb.forEach(r => { if (r && r.resp && order.indexOf(r.resp) >= 0 && order.indexOf(r.resp) < bi) { best = r; bi = order.indexOf(r.resp); } });
+      if (best) { const t = best.resp; best.resp = sc.r.resp; sc.r = { ...sc.r, resp: t }; }
+    });
     // carreras
     const chancesNow = s.outs - outsList.length + s.missed; // al momento de la jugada
     counted.forEach(sc => {
@@ -282,6 +292,7 @@
         s.log.push({ ...tag, info: true, text: 'Cambio de lanzador: entra ' + names(ev.p) + '.' });
       } else if (ev.k === 'bat' || ev.k === 'run') {
         const tm = ev.team, slot = s.lineup[tm][ev.slot]; const old = slot.p;
+        if (ev.k === 'bat' && tm === offense(s) && s.seq.length && ev.slot === s.slot[tm]) s.batChange = s.batChange || { prev: old, strikes: s.strikes };
         slot.p = ev.p; if (ev.pos) slot.pos = ev.pos;
         s.subsOf[ev.p] = { slot: ev.slot, for: old, k: ev.k, inning: s.inning };
         addAppear(s, tm, ev.p); B(s, ev.p);
@@ -319,7 +330,10 @@
       if (!R0) return;
       if (ev.ps) for (const k of ev.ps) apply(s, { t: 'p', k }, names, cfg); // lanzamientos guardados junto al turno
       const bat = ev.bat || s.lineup[team][s.slot[team]].p;
-      const bs = B(s, bat);
+      // Regla 9.15(b): si el emergente entró con dos strikes y completa el ponche, el ponche y el VB son del bateador original
+      const bc = s.batChange; s.batChange = null;
+      const statBat = bc && bc.strikes === 2 && R0.k && bc.prev !== bat ? bc.prev : bat;
+      const bs = B(s, statBat);
       addAppear(s, team, bat);
       if (pit) addPitcher(s, dteam, pit);
       // Regla 9.16(h): relevo con conteo de bolas (2-0, 2-1, 3-0, 3-1, 3-2) y base por bolas -> se le carga al lanzador anterior
