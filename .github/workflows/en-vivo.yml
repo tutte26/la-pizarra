@@ -1,0 +1,33 @@
+name: Juego en vivo desde MLB
+on:
+  workflow_dispatch:
+    inputs:
+      juego: { description: 'Id del juego en La Pizarra (p. ej. LVBP2627-8)', required: true }
+permissions:
+  contents: write
+concurrency:
+  group: en-vivo
+  cancel-in-progress: true
+jobs:
+  en-vivo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Poner al día y seguir el juego hasta el final
+        env:
+          LP_IMPORT_PASSWORD: ${{ secrets.LP_IMPORT_PASSWORD }}
+          JUEGO: ${{ github.event.inputs.juego }}
+          HORAS: '5.4'
+        run: |
+          push_log() {
+            [ -d registro ] || return 0
+            ( cd registro && rm -rf .git && git init -q -b registro-envivo && git config user.name "en-vivo" && git config user.email "en-vivo@users.noreply.github.com" \
+              && git add -A && git commit -qm "en vivo $(date -u +%FT%TZ)" \
+              && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" registro-envivo ) || true
+          }
+          node tools/importar/en-vivo.mjs & PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 60; push_log; done
+          wait $PID; RC=$?; push_log; exit $RC
