@@ -1,0 +1,6 @@
+{
+ "juego": "LVBP2627-8",
+ "texto": "Corregido con MLB: Leonard Garcia entró al inicio del bajo del 6° (antes del turno de Alexi Amarista). Árbitros desde MLB.",
+ "ops": [{ "op": "move", "from": 242, "to": 240, "expect": {"k": "pit", "p": "MLB-692623", "t": "sub", "team": "away"} }],
+ "umps": true
+}

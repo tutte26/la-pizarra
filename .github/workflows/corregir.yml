@@ -1,0 +1,24 @@
+name: Corregir juego (temporal)
+on:
+  push:
+    branches: [corregir]
+permissions:
+  contents: write
+jobs:
+  corregir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Corregir
+        env:
+          LP_IMPORT_PASSWORD: ${{ secrets.LP_IMPORT_PASSWORD }}
+        run: node tools/importar/corregir.mjs
+      - name: Guardar registro
+        if: always()
+        run: |
+          cd registro || exit 0
+          git init -q -b registro-correccion && git config user.name "corregir" && git config user.email "corregir@users.noreply.github.com"
+          git add -A && git commit -qm "correccion $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" registro-correccion
