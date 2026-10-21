@@ -1,6 +1,251 @@
-{
- "juego": "LVBP2627-8",
- "texto": "Corregido con MLB: Leonard Garcia entró al inicio del bajo del 6° (antes del turno de Alexi Amarista). Árbitros desde MLB.",
- "ops": [{ "op": "move", "from": 242, "to": 240, "expect": {"k": "pit", "p": "MLB-692623", "t": "sub", "team": "away"} }],
- "umps": true
-}
+[
+ {
+  "juego": "LVBP2627-8",
+  "texto": "Hora de inicio y duración según MLB; crónica actualizada con la corrección del cambio de lanzador.",
+  "tiempos": true,
+  "umps": true,
+  "cronica": true
+ },
+ {
+  "juego": "LVBP2627-3",
+  "texto": "Corregido con MLB: la carrera de Carlos Mendoza en el 4° es limpia (habría anotado igual con el jonrón de Hernán Pérez). Árbitros, hora y duración según MLB.",
+  "ops": [
+   {
+    "op": "set",
+    "at": 177,
+    "expect": {
+     "k": "E",
+     "t": "rn",
+     "ef": [
+      6
+     ],
+     "mv": [
+      {
+       "e": true,
+       "f": 3,
+       "p": "MLB-685332",
+       "to": 4
+      },
+      {
+       "f": 1,
+       "p": "MLB-607439",
+       "to": 1
+      }
+     ]
+    },
+    "value": {
+     "k": "E",
+     "t": "rn",
+     "ef": [
+      6
+     ],
+     "mv": [
+      {
+       "f": 3,
+       "p": "MLB-685332",
+       "to": 4
+      },
+      {
+       "f": 1,
+       "p": "MLB-607439",
+       "to": 1
+      }
+     ]
+    }
+   }
+  ],
+  "tiempos": true,
+  "umps": true
+ },
+ {
+  "juego": "LVBP2627-5",
+  "texto": "Corregido con MLB: en el 9° Javier Rivas se embasó por error de tiro del 3B Hernán Pérez (no fue hit ni carrera impulsada). Árbitros, hora y duración según MLB.",
+  "ops": [
+   {
+    "op": "set",
+    "at": 317,
+    "expect": {
+     "r": "1B",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 1,
+       "p": "LAG-ALCIDESESCOBAR",
+       "to": 2
+      },
+      {
+       "f": 3,
+       "p": "LAG-JUNIELQUERECUT",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "LAG-JAVIERRIVAS",
+       "to": 1
+      }
+     ],
+     "bat": "LAG-JAVIERRIVAS",
+     "dir": "IF"
+    },
+    "value": {
+     "r": "E",
+     "t": "pa",
+     "ef": [
+      5
+     ],
+     "rbi": 0,
+     "mv": [
+      {
+       "f": 1,
+       "p": "LAG-ALCIDESESCOBAR",
+       "to": 2,
+       "e": true
+      },
+      {
+       "f": 3,
+       "p": "LAG-JUNIELQUERECUT",
+       "to": 4,
+       "e": true
+      },
+      {
+       "f": 0,
+       "p": "LAG-JAVIERRIVAS",
+       "to": 1
+      }
+     ],
+     "bat": "LAG-JAVIERRIVAS"
+    }
+   }
+  ],
+  "tiempos": true,
+  "umps": true
+ },
+ {
+  "juego": "LVBP2627-7",
+  "texto": "Corregido con MLB: Hernán Pérez tocó de sacrificio en el 1° y Brainer Bonaci entró de emergente por Livan Soto en el 7° (no en el 8°). Árbitros, hora y duración según MLB.",
+  "ops": [
+   {
+    "op": "set",
+    "at": 31,
+    "expect": {
+     "r": "GO",
+     "t": "pa",
+     "fs": "1-3",
+     "mv": [
+      {
+       "f": 1,
+       "p": "MLB-607439",
+       "to": 2
+      },
+      {
+       "f": 0,
+       "p": "MLB-541650",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-541650"
+    },
+    "value": {
+     "r": "SH",
+     "t": "pa",
+     "fs": "1-3",
+     "mv": [
+      {
+       "f": 1,
+       "p": "MLB-607439",
+       "to": 2
+      },
+      {
+       "f": 0,
+       "p": "MLB-541650",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-541650"
+    }
+   },
+   {
+    "op": "set",
+    "at": 262,
+    "expect": {
+     "r": "SF",
+     "t": "pa",
+     "fs": "F9",
+     "mv": [
+      {
+       "f": 2,
+       "p": "MLB-806957",
+       "to": 2
+      },
+      {
+       "f": 3,
+       "p": "MLB-672820",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "MLB-670869",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-670869"
+    },
+    "value": {
+     "r": "SF",
+     "t": "pa",
+     "fs": "F9",
+     "mv": [
+      {
+       "f": 2,
+       "p": "MLB-806957",
+       "to": 2
+      },
+      {
+       "f": 3,
+       "p": "MLB-672820",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "MLB-682900",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-682900"
+    }
+   },
+   {
+    "op": "move",
+    "from": 333,
+    "to": 260,
+    "expect": {
+     "k": "bat",
+     "p": "MLB-682900",
+     "t": "sub",
+     "slot": 8,
+     "team": "away"
+    }
+   }
+  ],
+  "tiempos": true,
+  "umps": true
+ },
+ {
+  "juego": "LVBP2627-2",
+  "texto": "Árbitros, hora y duración según MLB.",
+  "tiempos": true,
+  "umps": true
+ },
+ {
+  "juego": "LVBP2627-4",
+  "texto": "Árbitros, hora y duración según MLB.",
+  "tiempos": true,
+  "umps": true
+ },
+ {
+  "juego": "LVBP2627-6",
+  "texto": "Árbitros, hora y duración según MLB.",
+  "tiempos": true,
+  "umps": true
+ }
+]
