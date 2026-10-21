@@ -1,0 +1,22 @@
+name: Explorar (temporal)
+on:
+  push:
+    branches: [scraper-dev]
+permissions:
+  contents: write
+jobs:
+  explorar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Descargar juegos de Caribes y de MLB
+        run: node tools/importar/comparar.mjs && ls -la out
+      - name: Guardar en la rama scraper-out
+        run: |
+          cd out
+          git init -q -b scraper-out
+          git config user.name "explorador"; git config user.email "explorador@users.noreply.github.com"
+          git add -A && git commit -qm "caribes $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" scraper-out
