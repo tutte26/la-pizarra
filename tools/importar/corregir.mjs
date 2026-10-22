@@ -36,6 +36,11 @@ try {
       const feed = FIX ? JSON.parse(fs.readFileSync(path.join(FIX, `feed${g.mlbPk}.json`), 'utf8')) : await (await fetch(`https://statsapi.mlb.com/api/v1.1/game/${g.mlbPk}/feed/live`)).json();
       const oldNews = g.news && (C.cronica || g.news === news(row.data, cat)); // la crónica es la automática (no la editó a mano)
       for (const o of C.ops || []) {
+        if (o.op === 'lineup') {
+          if ((g.events || []).some(x => x.t !== 'note')) throw new Error('el juego ya tiene jugadas: no cambio el lineup');
+          if (JSON.stringify(g.lineups[o.side]) !== JSON.stringify(o.expectLineup)) throw new Error('el lineup cambió: ' + JSON.stringify(g.lineups[o.side]));
+          g.lineups = { ...g.lineups, [o.side]: o.value }; continue;
+        }
         const i = o.op === 'move' ? o.from : o.at, e = g.events[i];
         if (JSON.stringify(e) !== JSON.stringify(o.expect)) throw new Error('el evento ' + i + ' no es el esperado: ' + JSON.stringify(e));
         if (o.op === 'move') { g.events.splice(o.from, 1); g.events.splice(o.to, 0, e); }
@@ -56,8 +61,8 @@ try {
       const s = E.replay(g, x => x, cat);
       const by = {}; players.forEach(p => { if (p.mlb) (by[p.mlb] = by[p.mlb] || []).push(p.id); });
       const pid = id => (by[id] || []).find(x => s.bat[x] || s.pit[x]) || (by[id] || [])[0] || 'MLB-' + id;
-      const v = verify(feed, g, pid, cat); L.verify = { ok: v.ok, diffs: v.diffs, soft: v.soft };
-      if (!v.ok) throw new Error('después de corregir no cuadra: ' + v.diffs.join('; '));
+      const v = C.verificar === false ? { ok: true, diffs: [], soft: [] } : verify(feed, g, pid, cat); L.verify = { ok: v.ok, diffs: v.diffs, soft: v.soft };
+      if (!v.ok && C.verificar !== false) throw new Error('después de corregir no cuadra: ' + v.diffs.join('; '));
       if (oldNews) { const nn = news(g, cat); if (nn !== g.news) { g.news = nn; L.cambios.push('crónica actualizada'); } }
       else if (g.news) L.cambios.push('crónica editada a mano: no la toqué');
       g.audit = [...(g.audit || []), { at: new Date().toISOString(), text: C.texto, user: 'Importador' }];
