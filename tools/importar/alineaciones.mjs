@@ -1,6 +1,6 @@
 // La Pizarra — espera a que MLB publique las alineaciones de un juego y las carga en «Preparar» (sin empezar el juego).
 // Revisa cada CADA segundos (30). Si MLB cambia la alineación antes del juego, la vuelve a cargar.
-// Se detiene cuando el anotador empieza el juego en La Pizarra, cuando MLB lo marca en curso, o a las HORAS (6).
+// Se detiene cuando hay jugadas anotadas en La Pizarra, cuando MLB lo marca en curso, o a las HORAS (6).
 // Uso (GitHub Actions, como Importador): JUEGO=LVBP2627-9 node tools/importar/alineaciones.mjs
 import fs from 'fs';
 
@@ -15,6 +15,8 @@ const POS = { P: 'P', TWP: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 
 const HAND = { R: 'D', L: 'Z', S: 'A', B: 'A' };
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const keyName = s => norm(s).split(' ').filter(w => !['jr', 'sr', 'ii', 'iii'].includes(w)).join(' ');
+// El anotador puede abrir el juego (queda «en vivo» con la nota de inicio) antes de que MLB cambie el lineup: se sigue actualizando mientras no haya jugadas
+const started = g => g.status === 'final' || (g.events || []).some(e => e.t !== 'note');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const log = { start: new Date().toISOString(), game: GAME_ID, checks: 0, writes: 0, history: [], errors: [] };
@@ -48,7 +50,7 @@ async function upsert(table, rows) {
       const row = (await select('games', `select=id,data&id=eq.${GAME_ID}`))[0];
       if (!row) throw new Error('No existe el juego ' + GAME_ID);
       const g = row.data;
-      if (g.status !== 'scheduled' || (g.events || []).length) { note('El juego ya empezó en La Pizarra: no toco nada más.'); break; }
+      if (started(g)) { note('Ya hay jugadas anotadas en La Pizarra: no toco nada más.'); break; }
       if (!g.mlbPk) throw new Error('El juego no tiene mlbPk');
       const r = await fetch(`${MLB}/api/v1.1/game/${g.mlbPk}/feed/live`, { headers: { 'User-Agent': 'LaPizarra/1.0' } });
       if (!r.ok) throw new Error('MLB ' + r.status);
@@ -91,7 +93,7 @@ async function upsert(table, rows) {
         ng.updatedAt = Date.now();
         // justo antes de guardar, confirmar que el anotador no empezó el juego
         const again = (await select('games', `select=data&id=eq.${GAME_ID}`))[0].data;
-        if (again.status !== 'scheduled' || (again.events || []).length) { note('El juego ya empezó en La Pizarra: no toco nada más.'); break; }
+        if (started(again)) { note('Ya hay jugadas anotadas en La Pizarra: no toco nada más.'); break; }
         if (newPlayers.length) await upsert('players', newPlayers.map(p => ({ id: p.id, team_id: p.team, data: p })));
         await upsert('games', [{ id: row.id, champ_id: g.champ, cat_id: g.cat, data: ng }]);
         lastSig = sig; log.writes++;
