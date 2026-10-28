@@ -15,6 +15,6 @@ save('sched694.json', sched);
 const idx = [];
 for (const g of JSON.parse(sched).dates.flatMap(d => d.games)) {
   idx.push([g.gamePk, g.officialDate, g.status.detailedState, g.teams.away.team.name, g.teams.away.score, g.teams.home.team.name, g.teams.home.score]);
-  if (g.status.abstractGameState !== 'Preview') save(`feed${g.gamePk}.json`, await get(`https://statsapi.mlb.com/api/v1.1/game/${g.gamePk}/feed/live`));
+  save(`feed${g.gamePk}.json`, await get(`https://statsapi.mlb.com/api/v1.1/game/${g.gamePk}/feed/live`));
 }
 fs.writeFileSync('out/_index.json', JSON.stringify({ at: new Date().toISOString(), mlb: idx, ours: anz.map(r => [r.id, r.data.num, r.data.date, r.data.status, r.data.mlbPk, (r.data.events || []).length, r.updated_at]) }, null, 1));
