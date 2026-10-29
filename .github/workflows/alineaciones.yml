@@ -1,0 +1,33 @@
+name: Alineaciones desde MLB
+on:
+  workflow_dispatch:
+    inputs:
+      juego: { description: 'Id del juego en La Pizarra (p. ej. LVBP2627-9)', required: true }
+permissions:
+  contents: write
+concurrency:
+  group: alineaciones
+  cancel-in-progress: true
+jobs:
+  alineaciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Esperar y cargar las alineaciones
+        env:
+          LP_IMPORT_PASSWORD: ${{ secrets.LP_IMPORT_PASSWORD }}
+          JUEGO: ${{ github.event.inputs.juego }}
+          HORAS: '5.8'
+        run: |
+          push_log() {
+            [ -d registro ] || return 0
+            ( cd registro && rm -rf .git && git init -q -b registro-alineaciones && git config user.name "alineaciones" && git config user.email "alineaciones@users.noreply.github.com" \
+              && git add -A && git commit -qm "alineaciones $(date -u +%FT%TZ)" \
+              && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" registro-alineaciones ) || true
+          }
+          node tools/importar/alineaciones.mjs & PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 60; push_log; done
+          wait $PID; RC=$?; push_log; exit $RC
