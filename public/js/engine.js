@@ -237,7 +237,10 @@
     counted.forEach(sc => {
       const resp = sc.r.resp;
       B(s, sc.r.p).R++;
-      const respMissed = (s.pitMissed[resp] || 0);
+      // oportunidades de out perdidas que favorecen al lanzador responsable: las de él y las de los relevistas que vinieron después
+      // (Regla 9.16(i): un relevista no se beneficia de las de antes de entrar; el anterior sí se beneficia de las posteriores)
+      const ri = order.indexOf(resp);
+      const respMissed = ri < 0 ? (s.pitMissed[resp] || 0) : order.slice(ri).reduce((n, q) => n + (s.pitMissed[q] || 0), 0);
       const earnedPit = sc.r.earned && !sc.e && (chancesNow < 3 || (s.outs - outsList.length) + respMissed < 3);
       if (resp) { P(s, resp).R++; if (earnedPit) P(s, resp).ER++; }
       noteRun(s, team, resp || s.pitcher[dteam]);
