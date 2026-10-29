@@ -101,7 +101,8 @@ async function upsert(table, rows) {
         log.last = { got, lineups: Object.fromEntries(Object.entries(lineups).map(([s, L]) => [s, L.map(x => `${nm(x.p)} ${x.pos}`)])), pitchers: Object.fromEntries(Object.entries(pitchers).map(([s, p]) => [s, nm(p)])), umps: ng.meta && ng.meta.umps };
         note(`Guardé ${got.length === 2 ? 'las dos alineaciones' : 'la alineación de ' + (got[0] === 'away' ? 'visitante' : 'home club')}${newPlayers.length ? '; peloteros nuevos: ' + newPlayers.map(p => p.name).join(', ') : ''}`);
       } else if (!got.length && log.checks % 10 === 1) note('MLB todavía no publica las alineaciones');
-      if (state !== 'Preview') { note('MLB ya marca el juego en curso: termino.'); break; }
+      // MLB pasa a «en curso» desde el calentamiento: no se detiene por eso, solo cuando hay jugadas en La Pizarra (o cuando MLB ya terminó)
+      if (state === 'Final') { note('MLB ya terminó el juego: termino.'); break; }
     } catch (e) { note('error: ' + e.message); }
     saveLog();
     if (Date.now() > UNTIL) { note('Se acabó el tiempo de espera.'); break; }
