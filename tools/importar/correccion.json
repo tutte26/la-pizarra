@@ -1,7 +1,7 @@
 [
  {
   "juego": "LVBP2627-17",
-  "texto": "Lineup de Magallanes: Leandro Pineda batea 6° y Renato Núñez 7° (cambio anunciado).",
+  "texto": "Lineup de Magallanes: Tucupita Marcano batea 8° y Rusber Estrada 9° (cambio anunciado).",
   "verificar": false,
   "ops": [
    {
@@ -30,12 +30,12 @@
       "pos": "CF"
      },
      {
-      "p": "MLB-600524",
-      "pos": "1B"
-     },
-     {
       "p": "MLB-683610",
       "pos": "RF"
+     },
+     {
+      "p": "MLB-600524",
+      "pos": "1B"
      },
      {
       "p": "MLB-682005",
@@ -76,12 +76,12 @@
       "pos": "1B"
      },
      {
-      "p": "MLB-682005",
-      "pos": "C"
-     },
-     {
       "p": "MLB-672779",
       "pos": "SS"
+     },
+     {
+      "p": "MLB-682005",
+      "pos": "C"
      }
     ]
    }
