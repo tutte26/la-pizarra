@@ -8,17 +8,15 @@ jobs:
   explorar:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar juegos
-        run: |
-          mkdir out && cd out
-          for pk in 870047; do curl -sS -o feed$pk.json "https://statsapi.mlb.com/api/v1.1/game/$pk/feed/live"; gzip feed$pk.json; done
-          curl -sS "https://vfehrccqfpzsaxyedwbq.supabase.co/rest/v1/players?select=id,team_id,data" -H "apikey: sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0" | gzip > players.json.gz
-          curl -sS "https://vfehrccqfpzsaxyedwbq.supabase.co/rest/v1/champs?select=id,data&id=eq.LVBP2627" -H "apikey: sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0" | gzip > champ.json.gz
-          ls -la
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Descargar juegos de Caribes y de MLB
+        run: node tools/importar/comparar.mjs && ls -la out
       - name: Guardar en la rama scraper-out
         run: |
           cd out
           git init -q -b scraper-out
           git config user.name "explorador"; git config user.email "explorador@users.noreply.github.com"
-          git add -A && git commit -qm "juegos $(date -u +%FT%TZ)"
+          git add -A && git commit -qm "caribes $(date -u +%FT%TZ)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" scraper-out
