@@ -207,6 +207,7 @@ export function verify(feed, game, pid, cat) {
   const bx = feed.liveData.boxscore, ls = feed.liveData.linescore;
   const s = E.replay(game, x => x, cat);
   const diffs = [], soft = [];
+  const fixed = new Set((game._fixes || []).flatMap(f => [f.mlb, f.real]));
   ['away', 'home'].forEach(t => {
     const R = ls.teams[t].runs, Hh = ls.teams[t].hits, Er = ls.teams[t].errors;
     if (s.score[t] !== R) diffs.push(`${t}: carreras ${s.score[t]} vs ${R}`);
@@ -217,7 +218,7 @@ export function verify(feed, game, pid, cat) {
       const mb = s.bat[id], mp = s.pit[id];
       if (b.plateAppearances || b.atBats || b.runs) {
         const cmp = [['AB', 'atBats'], ['H', 'hits'], ['R', 'runs'], ['RBI', 'rbi'], ['BB', 'baseOnBalls'], ['SO', 'strikeOuts'], ['HR', 'homeRuns']];
-        cmp.forEach(([a, z]) => { const x = mb ? mb[a] : 0; if ((b[z] || 0) !== (x || 0)) diffs.push(`${p.person.fullName} ${a}: ${x || 0} vs ${b[z] || 0}`); });
+        cmp.forEach(([a, z]) => { const x = mb ? mb[a] : 0; if ((b[z] || 0) !== (x || 0)) (a === 'R' && fixed.has(id) ? soft : diffs).push(`${p.person.fullName} ${a}: ${x || 0} vs ${b[z] || 0}${a === 'R' && fixed.has(id) ? ' (MLB tiene a un corredor equivocado en base)' : ''}`); });
       }
       if (q.battersFaced || q.outs) {
         [['OUTS', 'outs'], ['H', 'hits'], ['R', 'runs'], ['BB', 'baseOnBalls'], ['SO', 'strikeOuts']].forEach(([a, z]) => { const x = mp ? mp[a] : 0; if ((q[z] || 0) !== (x || 0)) diffs.push(`${p.person.fullName} P-${a}: ${x || 0} vs ${q[z] || 0}`); });
@@ -252,6 +253,13 @@ export function complete(game, cat) {
       ev.mv.forEach(m => { delete m.stay; });
       // un corredor que MLB ubica en una base distinta a la que tiene el motor: se corrige por la identidad
       ev.mv.forEach(m => { if (m.f > 0 && (!s.bases[m.f - 1] || s.bases[m.f - 1].p !== m.p)) { const j = s.bases.findIndex(r => r && r.p === m.p); if (j >= 0) m.f = j + 1; } });
+      // un corredor que según MLB está en base pero ya era out (error de datos de MLB, p. ej. «flies out ... to 2nd»):
+      // se le asigna al corredor que de verdad está en esa base y se anota para no exigir sus carreras en la verificación
+      ev.mv.forEach(m => {
+        if (m.f > 0 && !s.bases.some(r => r && r.p === m.p) && s.bases[m.f - 1] && !ev.mv.some(o => o !== m && o.p === s.bases[m.f - 1].p)) {
+          (game._fixes = game._fixes || []).push({ ev: i, mlb: m.p, real: s.bases[m.f - 1].p }); m.p = s.bases[m.f - 1].p;
+        }
+      });
     }
     s._i = i; E.apply(s, ev, null, cat);
   });

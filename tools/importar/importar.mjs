@@ -215,6 +215,7 @@ async function importResults(games, players, sched, cat, teamName) {
       const draft = { ...g, status: 'final', lineups: c.lineups, pitchers: c.pitchers, events: c.events };
       complete(draft, cat);
       const v = verify(feed, draft, pid, cat);
+      delete draft._fixes;
       if (!v.ok) { log.results.failed.push(`${g.num} ${m.gamePk}: ${v.diffs.slice(0, 4).join('; ')}`); continue; }
       const dec = feed.liveData.decisions || {};
       draft.decOverride = { W: dec.winner ? pid(dec.winner.id) : null, L: dec.loser ? pid(dec.loser.id) : null, S: dec.save ? pid(dec.save.id) : null };
