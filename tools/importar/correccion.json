@@ -1,127 +1,90 @@
 [
  {
-  "juego": "LVBP2627-16",
-  "texto": "Corregido con MLB: en el 7° Thairo Estrada se embasó por error (pelota soltada) del 1B Romer Cuadrado con asistencia de Carlos Mendoza, no por hit; la carrera de Gabriel González en el 3° no es limpia (llegó a 3B por el error de tiro de Ricardo Sánchez). Hora y duración según MLB.",
+  "juego": "LVBP2627-17",
+  "texto": "Lineup de Magallanes: Leandro Pineda batea 6° y Renato Núñez 7° (cambio anunciado).",
+  "verificar": false,
   "ops": [
    {
-    "op": "set",
-    "at": 134,
-    "expect": {
-     "r": "1B",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 1,
-       "p": "MLB-515768",
-       "to": 2
-      },
-      {
-       "f": 3,
-       "p": "MLB-694224",
-       "to": 4
-      },
-      {
-       "f": 0,
-       "p": "MLB-660630",
-       "to": 1
-      }
-     ],
-     "bat": "MLB-660630",
-     "dir": "CF"
-    },
-    "value": {
-     "r": "1B",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 1,
-       "p": "MLB-515768",
-       "to": 2
-      },
-      {
-       "f": 3,
-       "p": "MLB-694224",
-       "to": 4,
-       "e": true
-      },
-      {
-       "f": 0,
-       "p": "MLB-660630",
-       "to": 1
-      }
-     ],
-     "bat": "MLB-660630",
-     "dir": "CF"
-    }
-   },
-   {
-    "op": "set",
-    "at": 270,
-    "expect": {
-     "r": "1B",
-     "t": "pa",
-     "ef": [
-      3
-     ],
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-591971",
-       "to": 3
-      },
-      {
-       "f": 3,
-       "p": "MLB-672779",
-       "to": 4
-      },
-      {
-       "f": 0,
-       "p": "MLB-642731",
-       "to": 1
-      }
-     ],
-     "bat": "MLB-642731",
-     "dir": "IF",
-     "rbi": 0
-    },
-    "value": {
-     "r": "E",
-     "t": "pa",
-     "ef": [
-      3
-     ],
-     "rbi": 0,
-     "cr": {
-      "po": [],
-      "a": [
-       4
-      ]
+    "op": "lineup",
+    "side": "away",
+    "conJugadas": true,
+    "expectLineup": [
+     {
+      "p": "MLB-591971",
+      "pos": "LF"
      },
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-591971",
-       "to": 3,
-       "e": true
-      },
-      {
-       "f": 3,
-       "p": "MLB-672779",
-       "to": 4,
-       "e": true
-      },
-      {
-       "f": 0,
-       "p": "MLB-642731",
-       "to": 1,
-       "e": true
-      }
-     ],
-     "bat": "MLB-642731"
-    }
+     {
+      "p": "MLB-642731",
+      "pos": "2B"
+     },
+     {
+      "p": "MLB-672613",
+      "pos": "DH"
+     },
+     {
+      "p": "MLB-596059",
+      "pos": "3B"
+     },
+     {
+      "p": "MLB-622580",
+      "pos": "CF"
+     },
+     {
+      "p": "MLB-600524",
+      "pos": "1B"
+     },
+     {
+      "p": "MLB-683610",
+      "pos": "RF"
+     },
+     {
+      "p": "MLB-682005",
+      "pos": "C"
+     },
+     {
+      "p": "MLB-672779",
+      "pos": "SS"
+     }
+    ],
+    "value": [
+     {
+      "p": "MLB-591971",
+      "pos": "LF"
+     },
+     {
+      "p": "MLB-642731",
+      "pos": "2B"
+     },
+     {
+      "p": "MLB-672613",
+      "pos": "DH"
+     },
+     {
+      "p": "MLB-596059",
+      "pos": "3B"
+     },
+     {
+      "p": "MLB-622580",
+      "pos": "CF"
+     },
+     {
+      "p": "MLB-683610",
+      "pos": "RF"
+     },
+     {
+      "p": "MLB-600524",
+      "pos": "1B"
+     },
+     {
+      "p": "MLB-682005",
+      "pos": "C"
+     },
+     {
+      "p": "MLB-672779",
+      "pos": "SS"
+     }
+    ]
    }
-  ],
-  "tiempos": true,
-  "umps": true
+  ]
  }
 ]

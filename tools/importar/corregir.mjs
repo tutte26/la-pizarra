@@ -37,7 +37,14 @@ try {
       const oldNews = g.news && (C.cronica || g.news === news(row.data, cat)); // la crónica es la automática (no la editó a mano)
       for (const o of C.ops || []) {
         if (o.op === 'lineup') {
-          if ((g.events || []).some(x => x.t !== 'note')) throw new Error('el juego ya tiene jugadas: no cambio el lineup');
+          if ((g.events || []).some(x => x.t !== 'note')) {
+            // con el juego empezado solo se permite si los peloteros que cambian de turno todavía no aparecen en ninguna jugada
+            const moved = o.value.map(x => x.p).filter((p, k) => (g.lineups[o.side][k] || {}).p !== p);
+            const used = JSON.stringify(g.events);
+            if (!o.conJugadas || moved.some(p => used.includes('"' + p + '"'))) throw new Error('el juego ya tiene jugadas de esos peloteros: no cambio el lineup');
+            const chk = E.checkGame({ ...g, lineups: { ...g.lineups, [o.side]: o.value } }, x => x, champ.categories.find(k => k.id === g.cat)) || [];
+            if (chk.length) throw new Error('el cambio deja jugadas inválidas: ' + JSON.stringify(chk[0]));
+          }
           if (JSON.stringify(g.lineups[o.side]) !== JSON.stringify(o.expectLineup)) throw new Error('el lineup cambió: ' + JSON.stringify(g.lineups[o.side]));
           g.lineups = { ...g.lineups, [o.side]: o.value }; continue;
         }
