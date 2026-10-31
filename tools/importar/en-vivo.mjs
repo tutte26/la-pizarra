@@ -137,6 +137,7 @@ const PA_END = /^(single|double|triple|home_run|walk|intent_walk|hit_by_pitch|st
         }
         const sig = JSON.stringify([draft.events, draft.status]);
         if (sig !== lastSig) {
+          delete draft._fixes;
           draft.mlbSync = { at: new Date().toISOString(), pk: game.mlbPk };
           draft.audit = [...(original.audit || []), { at: log.start, text: 'Jugadas puestas al día con el jugada a jugada de MLB.', user: 'Importador' }];
           draft.updatedAt = Date.now();

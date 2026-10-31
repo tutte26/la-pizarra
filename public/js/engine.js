@@ -364,7 +364,8 @@
       if (R0.pb) { const c = defenseMap(s, dteam)[2]; if (c) F(s, c).PB++; }
       const res = applyMoves(s, ev, { result: R0, batterRunner });
       // fildeo
-      creditFielding(s, dteam, ev.fs, res.outs, ev.ef, R0.k && R0.bo, ev.cr);
+      // Regla 9.12(c): la interferencia del catcher siempre es error del catcher (si el anotador no marcó el error, se le pone)
+      creditFielding(s, dteam, ev.fs, res.outs, R0.intf && !(ev.ef && ev.ef.length) ? [2] : ev.ef, R0.k && R0.bo, ev.cr);
       // impulsadas: las indica el anotador; por defecto se calculan con la Regla 9.04
       const rbi = ev.rbi != null ? ev.rbi : defaultRBI(ev, outsBefore, res.runsCount);
       bs.RBI += rbi;
