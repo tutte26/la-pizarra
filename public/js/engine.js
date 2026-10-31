@@ -346,7 +346,8 @@
       const ps = chargeTo ? P(s, chargeTo) : null;
       const outsBefore = s.outs;
       const batterRunner = { p: bat, resp: chargeTo, earned: !(R0.reachErr || R0.reachUnearned) };
-      if (R0.reachErr) { s.missed++; if (pit) s.pitMissed[pit] = (s.pitMissed[pit] || 0) + 1; }
+      // la interferencia del catcher también es una oportunidad de out perdida para las carreras limpias (es error, Regla 9.12 c)
+      if (R0.reachErr || R0.intf) { s.missed++; if (pit) s.pitMissed[pit] = (s.pitMissed[pit] || 0) + 1; }
       // estadísticas del bateador
       bs.PA++;
       if (R0.ab) bs.AB++;
