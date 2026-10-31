@@ -48,7 +48,7 @@
     games: g => { const { pending, ...data } = g; return { id: g.id, champ_id: g.champ, cat_id: g.cat, data }; },
   };
   function teamPlayers(tid) { return Object.values(D.players).filter(p => p.team === tid).map(p => p.id); }
-  function applyRow(table, row) {
+  function applyRow(table, row, force) {
     const data = row && row.data; if (!data) return;
     data.id = row.id;
     if (table === 'champs') { const i = D.champs.findIndex(c => c.id === row.id); if (i >= 0) D.champs[i] = data; else D.champs.push(data); }
@@ -56,7 +56,7 @@
     else if (table === 'players') { const old = D.players[row.id]; D.players[row.id] = data; [old && old.team, data.team].forEach(t => { if (t && D.teams[t]) D.teams[t].players = teamPlayers(t); }); }
     else if (table === 'games') {
       const i = D.games.findIndex(g => g.id === row.id);
-      if (i >= 0) { const loc = D.games[i]; if ((loc.updatedAt || 0) > (data.updatedAt || 0)) return; D.games[i] = data; } // no pisar un cambio local más nuevo
+      if (i >= 0) { const loc = D.games[i]; if (!force && (loc.updatedAt || 0) > (data.updatedAt || 0)) return; D.games[i] = data; } // no pisar un cambio local más nuevo
       else D.games.push(data);
     }
   }
@@ -158,7 +158,10 @@
     ['champs', 'teams', 'players', 'games'].forEach(table => {
       ch.on('postgres_changes', { event: '*', schema: 'public', table }, p => {
         if (p.eventType === 'DELETE') removeRow(table, p.old && p.old.id);
-        else applyRow(table, p.new);
+        // Un cambio que llega de la base de datos manda, salvo que este navegador tenga un cambio suyo sin subir de ese juego.
+        // (No se compara la hora: si el reloj del teléfono está adelantado, se perdían los cambios hechos desde otro lado.)
+        else if (table === 'games' && p.new && outbox['games|' + p.new.id]) return;
+        else applyRow(table, p.new, table === 'games');
         bump(true);
         clearTimeout(subscribe.t); subscribe.t = setTimeout(saveCache, 3000);
       });
