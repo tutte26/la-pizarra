@@ -51,6 +51,7 @@ try {
         const i = o.op === 'move' ? o.from : o.at, e = g.events[i];
         if (JSON.stringify(e) !== JSON.stringify(o.expect)) throw new Error('el evento ' + i + ' no es el esperado: ' + JSON.stringify(e));
         if (o.op === 'move') { g.events.splice(o.from, 1); g.events.splice(o.to, 0, e); }
+        else if (o.op === 'insert') g.events.splice(o.at, 0, o.value);
         else g.events[o.at] = o.value;
       }
       const m = { ...(g.meta || {}) };
