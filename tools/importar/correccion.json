@@ -1,389 +1,106 @@
 [
  {
-  "juego": "LVBP2627-9",
-  "texto": "Corregido con MLB: en el 8° Edward Olivares entró de emergente por José Martínez y se ponchó (tercer strike no atrapado, 2-3). Hora y duración según MLB.",
+  "juego": "LVBP2627-18",
+  "texto": "Corregido con MLB: en el 6° el doble de Marvin Alcántara impulsó a Jhonny Pereda y a Livan Soto; el sencillo de Yonathan Daza no impulsó carrera. Hora y duración según MLB.",
   "ops": [
    {
     "op": "set",
-    "at": 286,
-    "expect": {
-     "r": "K",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 0,
-       "p": "MLB-642686",
-       "to": 0
-      }
-     ],
-     "bat": "MLB-642686"
-    },
-    "value": {
-     "r": "K",
-     "t": "pa",
-     "fs": "2-3",
-     "d3": true,
-     "mv": [
-      {
-       "f": 0,
-       "p": "MLB-658668",
-       "to": 0
-      }
-     ],
-     "bat": "MLB-658668"
-    }
-   },
-   {
-    "op": "insert",
-    "at": 283,
-    "expect": {
-     "k": "C",
-     "t": "p"
-    },
-    "value": {
-     "k": "bat",
-     "t": "sub",
-     "team": "home",
-     "slot": 8,
-     "p": "MLB-658668"
-    }
-   }
-  ],
-  "tiempos": true,
-  "umps": true
- },
- {
-  "juego": "LVBP2627-11",
-  "texto": "Corregido con MLB: toque de sacrificio de Hernán Pérez en el 1°; en el 2° Jacob Teter dio sencillo y llegó a 2B por error del RF, y Leonel Valera dio sencillo (las carreras entraron por error de tiro del 3B); Gabriel Jaramillo entró al inicio del bajo del 3°; Pablo Aliendo entró de corredor emergente por Luis Torrens en el 8°. Hora y duración según MLB.",
-  "ops": [
-   {
-    "op": "set",
-    "at": 397,
-    "expect": {
-     "r": "2B",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 2,
-       "p": "PMVLNCE1R9WE",
-       "to": 4
-      },
-      {
-       "f": 0,
-       "p": "MLB-695692",
-       "to": 2
-      }
-     ],
-     "bat": "MLB-695692",
-     "dir": "LF"
-    },
-    "value": {
-     "r": "2B",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-680846",
-       "to": 4
-      },
-      {
-       "f": 0,
-       "p": "MLB-695692",
-       "to": 2
-      }
-     ],
-     "bat": "MLB-695692",
-     "dir": "LF"
-    }
-   },
-   {
-    "op": "insert",
-    "at": 406,
-    "expect": {
-     "k": "pit",
-     "p": "MLB-679304",
-     "t": "sub",
-     "team": "home"
-    },
-    "value": {
-     "k": "def",
-     "t": "sub",
-     "team": "home",
-     "slot": 8,
-     "p": "MLB-680846",
-     "pos": "1B"
-    }
-   },
-   {
-    "op": "insert",
-    "at": 393,
-    "expect": {
-     "k": "C",
-     "t": "p"
-    },
-    "value": {
-     "k": "run",
-     "t": "sub",
-     "team": "home",
-     "slot": 8,
-     "p": "MLB-680846"
-    }
-   },
-   {
-    "op": "move",
-    "from": 169,
-    "to": 133,
-    "expect": {
-     "k": "pit",
-     "p": "MLB-682974",
-     "t": "sub",
-     "team": "away"
-    }
-   },
-   {
-    "op": "set",
-    "at": 85,
-    "expect": {
-     "r": "E",
-     "t": "pa",
-     "ef": [
-      5
-     ],
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-679628",
-       "to": 4
-      },
-      {
-       "f": 3,
-       "p": "MLB-694224",
-       "to": 4
-      },
-      {
-       "e": true,
-       "f": 0,
-       "p": "MLB-665987",
-       "to": 3
-      }
-     ],
-     "bat": "MLB-665987",
-     "rbi": 0
-    },
-    "value": {
-     "r": "1B",
-     "t": "pa",
-     "ef": [
-      5
-     ],
-     "rbi": 0,
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-679628",
-       "to": 4
-      },
-      {
-       "f": 3,
-       "p": "MLB-694224",
-       "to": 4
-      },
-      {
-       "e": true,
-       "f": 0,
-       "p": "MLB-665987",
-       "to": 3
-      }
-     ],
-     "bat": "MLB-665987",
-     "dir": "IF"
-    }
-   },
-   {
-    "op": "set",
-    "at": 80,
+    "at": 274,
     "expect": {
      "r": "2B",
      "t": "pa",
      "mv": [
       {
        "f": 1,
-       "p": "MLB-694224",
+       "p": "MLB-670869",
        "to": 3
       },
       {
        "f": 2,
-       "p": "MLB-541650",
-       "to": 4
-      },
-      {
-       "f": 3,
-       "p": "MLB-607439",
+       "p": "MLB-640902",
        "to": 4
       },
       {
        "f": 0,
-       "p": "MLB-679628",
+       "p": "MLB-800421",
        "to": 2
       }
      ],
-     "bat": "MLB-679628",
-     "dir": "RF"
+     "bat": "MLB-800421",
+     "dir": "LF"
     },
     "value": {
-     "r": "1B",
+     "r": "2B",
      "t": "pa",
-     "ef": [
-      9
-     ],
      "rbi": 2,
      "mv": [
       {
        "f": 1,
-       "p": "MLB-694224",
-       "to": 3,
-       "e": true
-      },
-      {
-       "f": 2,
-       "p": "MLB-541650",
+       "p": "MLB-670869",
        "to": 4
       },
       {
-       "f": 3,
-       "p": "MLB-607439",
+       "f": 2,
+       "p": "MLB-640902",
        "to": 4
       },
       {
        "f": 0,
-       "p": "MLB-679628",
-       "to": 2,
-       "e": true
+       "p": "MLB-800421",
+       "to": 2
       }
      ],
-     "bat": "MLB-679628",
+     "bat": "MLB-800421",
      "dir": "RF"
     }
    },
    {
     "op": "set",
-    "at": 5,
-    "expect": {
-     "r": "GO",
-     "t": "pa",
-     "fs": "3",
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-607439",
-       "to": 3
-      },
-      {
-       "f": 0,
-       "p": "MLB-541650",
-       "to": 0
-      }
-     ],
-     "bat": "MLB-541650"
-    },
-    "value": {
-     "r": "SH",
-     "t": "pa",
-     "fs": "3",
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-607439",
-       "to": 3
-      },
-      {
-       "f": 0,
-       "p": "MLB-541650",
-       "to": 0
-      }
-     ],
-     "bat": "MLB-541650"
-    }
-   }
-  ],
-  "tiempos": true,
-  "umps": true
- },
- {
-  "juego": "LVBP2627-10",
-  "texto": "Hora y duración según MLB.",
-  "tiempos": true,
-  "umps": true
- },
- {
-  "juego": "LVBP2627-12",
-  "texto": "Árbitros, hora y duración según MLB.",
-  "tiempos": true,
-  "umps": true
- },
- {
-  "juego": "LVBP2627-13",
-  "texto": "Corregido con MLB: la carrera de Gabriel González en el 5° no es limpia (llegó a 2B por el error de tiro del SS). Hora y duración según MLB.",
-  "tiempos": true,
-  "umps": true,
-  "ops": [
-   {
-    "op": "set",
-    "at": 180,
+    "at": 276,
     "expect": {
      "r": "1B",
      "t": "pa",
      "mv": [
       {
-       "f": 1,
-       "p": "MLB-692657",
-       "to": 2
+       "f": 2,
+       "p": "MLB-800421",
+       "to": 3
       },
       {
-       "f": 2,
-       "p": "MLB-694224",
+       "f": 3,
+       "p": "MLB-670869",
        "to": 4
       },
       {
        "f": 0,
-       "p": "MLB-660630",
+       "p": "MLB-602074",
        "to": 1
       }
      ],
-     "bat": "MLB-660630",
-     "dir": "LF"
+     "bat": "MLB-602074",
+     "dir": "RF"
     },
     "value": {
      "r": "1B",
      "t": "pa",
+     "rbi": 0,
      "mv": [
       {
-       "f": 1,
-       "p": "MLB-692657",
-       "to": 2
-      },
-      {
        "f": 2,
-       "p": "MLB-694224",
-       "to": 4,
-       "e": true
+       "p": "MLB-800421",
+       "to": 3
       },
       {
        "f": 0,
-       "p": "MLB-660630",
+       "p": "MLB-602074",
        "to": 1
       }
      ],
-     "bat": "MLB-660630",
-     "dir": "LF",
-     "rbi": 1
+     "bat": "MLB-602074",
+     "dir": "RF"
     }
    }
-  ]
- },
- {
-  "juego": "LVBP2627-17",
-  "texto": "Hora y duración según MLB.",
+  ],
   "tiempos": true,
   "umps": true
  }
