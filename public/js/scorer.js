@@ -451,11 +451,11 @@
       else { for (let b = m.f; b <= 3; b++) opts.push([b, b === m.f ? 'Se queda' : BASE[b]]); opts.push([4, 'Anota']); }
       return `<div class="mvrow"><div class="mv-who"><b>${esc(S.names(m.p))}</b><span class="muted">${m.f === 0 ? 'bateador' : 'estaba en ' + BASE[m.f]}</span></div>
         <div class="chips">${opts.map(([to, l]) => `<button data-sc="mv" data-i="${i}" data-to="${to}" class="${to === 0 ? 'out' : to === 4 ? 'run' : ''}" aria-pressed="${m.to === to}">${l}</button>`).join('')}</div>
-        <div class="chips small">${m.f > 0 || m.to > 1 ? `<button data-sc="mvflag" data-i="${i}" data-f="e" aria-pressed="${!!m.e}">Avanzó por error</button>` : ''}${m.f > 0 ? `<button data-sc="mvflag" data-i="${i}" data-f="pc" aria-pressed="${!!m.pc}">Pisa y corre</button>` : ''}</div></div>`;
+        <div class="chips small">${m.f > 0 || m.to > 1 ? `<button data-sc="mvflag" data-i="${i}" data-f="e" aria-pressed="${!!m.e}">${m.to === 4 ? 'Anotó por error' : 'Avanzó por error'}</button>` : ''}${m.f > 0 ? `<button data-sc="mvflag" data-i="${i}" data-f="pc" aria-pressed="${!!m.pc}">Pisa y corre</button>` : ''}</div></div>`;
     };
     const order = mv.map((m, i) => ({ m, i })).sort((a, b) => (b.m.f || 9) - (a.m.f || 9) || 0);
     const batRow = order.filter(x => x.m.f === 0), runRows = order.filter(x => x.m.f > 0).sort((a, b) => b.m.f - a.m.f);
-    let h = `<div class="stack" style="gap:6px"><div class="eyebrow">Corredores</div>${runRows.concat(batRow).map(x => row(x.m, x.i)).join('') || '<p class="muted" style="margin:0">Sin corredores en base.</p>'}</div>`;
+    let h = `<div class="stack" style="gap:6px"><div class="eyebrow">Corredores</div>${runRows.concat(batRow).map(x => row(x.m, x.i)).join('') || '<p class="muted" style="margin:0">Sin corredores en base.</p>'}${mv.some(m => m.f > 0 || m.to > 1) ? '<p class="legend" style="margin:0"><b>Avanzó por error</b>: tomó esa base gracias a un error (se narra «por error»). <b>Anotó por error</b>: la carrera entró por el error, así que no es limpia ni impulsada (Reglas 9.04 y 9.16). <b>Pisa y corre</b>: avanzó después de que atraparon el fly.</p>' : ''}</div>`;
     if (d.mode === 'pa') h += `<div class="row" style="justify-content:space-between"><b>Carreras impulsadas</b><span class="stepper"><button data-sc="rbi" data-v="-1" aria-label="Menos">−</button><output>${d.rbi || 0}</output><button data-sc="rbi" data-v="1" aria-label="Más">+</button></span></div>`;
     h += `<div class="preview"><span class="eyebrow">Así se verá</span><span>${esc(pv.text || '…')}</span></div>`;
     if (prob) h += `<p class="err">${esc(prob)}</p>`;
@@ -561,10 +561,18 @@
     let ng;
     if (ed != null) { const evs = g.events.slice(); evs[ed] = ev; ng = { ...g, events: evs }; delete sc.edit[g.id]; text = 'Corrigió una jugada: ' + text; }
     else ng = autoTie({ ...g, events: g.events.concat([ev]) });
+    // ¿esta jugada terminó el juego según las reglas de la categoría? (9 innings, dejado en el terreno, nocaut)
+    const cat = catOf(g);
+    const ended = ed == null && !E.gameOver(E.replay(g, null, cat), cat) && E.gameOver(E.replay(ng, null, cat), cat);
     save(ng, text);
     sc.draft[g.id] = newDraft();
+    const issues = E.checkGame(ng, S.names, cat);
+    if (ended) { // directo a cerrar: ganador, perdedor, salvado, hora final y crónica
+      delete sc.close[g.id]; go('#/anotar/' + g.id + '/cerrar');
+      toast(issues.length ? 'El juego terminó, pero hay jugadas por revisar.' : 'El juego terminó: confirma las decisiones y la hora final.');
+      return;
+    }
     rerender();
-    const issues = E.checkGame(ng, S.names, catOf(g));
     if (issues.length) toast('Guardado. Revisa las jugadas marcadas: algo no cuadra.');
   }
   function pitch(g, k) {

@@ -56,7 +56,7 @@
   }
   const outsDots = n => `<span class="outs" aria-label="${n} outs">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
   function statusChip(g, st) {
-    if (g.status === 'live') return `<span class="chip live"><span class="live-dot"></span>En vivo · ${st.half === 0 ? '▲' : '▼'}${st.inning}</span>`;
+    if (g.status === 'live') return `<span class="chip live"><span class="live-dot"></span>En vivo · ${E.gameOver(st, S.cat(g.champ, g.cat)) ? 'terminado' : (st.half === 0 ? '▲' : '▼') + st.inning}</span>`;
     if (g.status === 'final') { const inn = playedInnings(g, st); const N = S.cat(g.champ, g.cat).innings; return `<span class="chip final">Final${inn !== N ? ' · ' + inn + ' inn' : ''}</span>`; }
     return `<span class="chip">${esc(fmtTime(g.time))}</span>`;
   }
@@ -250,7 +250,7 @@
     const N = E.boardInnings(st, g.status === 'final', cat);
     const live = g.status === 'live';
     const last = st.log[st.log.length - 1];
-    const xBottom = g.status === 'final' && st.half === 1 && st.outs === 0 && !st.bases.some(Boolean) && last && last.sum;
+    const xBottom = (g.status === 'final' || E.gameOver(st, cat)) && st.half === 1 && st.outs === 0 && !st.bases.some(Boolean) && last && last.sum;
     const cells = side => { let c = ''; for (let i = 0; i < N; i++) {
       let v = st.line[side][i]; const now = live && i === st.inning - 1 && side === st.offense;
       if (v === undefined) v = '';
@@ -334,7 +334,7 @@
     return `<section class="gameday">
       <div class="card field-card stack">${fieldSVG(g, st)}${last ? `<div class="last-play"><span class="eyebrow" style="display:block;margin-bottom:2px">Última jugada</span>${esc(last.text)}</div>` : ''}</div>
       <div class="card duel">
-        <div class="count-row"><span class="inn">${st.half === 0 ? '▲ Alto' : '▼ Bajo'} del ${st.inning}°</span>
+        <div class="count-row"><span class="inn">${E.gameOver(st, S.cat(g.champ, g.cat)) ? 'Juego terminado' : (st.half === 0 ? '▲ Alto' : '▼ Bajo') + ' del ' + st.inning + '°'}</span>
           <div class="count"><span class="b">B ${[0, 1, 2].map(i => `<i class="${i < st.balls ? 'on' : ''}"></i>`).join('')}</span><span class="s">S ${[0, 1].map(i => `<i class="${i < st.strikes ? 'on' : ''}"></i>`).join('')}</span><span class="o">O ${[0, 1].map(i => `<i class="${i < st.outs ? 'on' : ''}"></i>`).join('')}</span></div></div>
         <div class="pcard"><span class="lab">Lanza</span><span class="who">${st.curPitcher ? pLink(st.curPitcher) : '—'} <span class="muted" style="font-weight:500;font-size:13px">#${st.curPitcher ? S.player(st.curPitcher).num : ''} · ${st.curPitcher ? HANDS[S.player(st.curPitcher).throws] : ''}</span></span><span class="line">${esc(pitLine(st, st.curPitcher))}<br>${esc(seasonPit(g, st.curPitcher))}</span></div>
         <div class="pcard"><span class="lab red">Al bate</span><span class="who">${st.batter ? pLink(st.batter) : '—'} <span class="muted" style="font-weight:500;font-size:13px">${esc(offT.abbr)} · #${st.batter ? S.player(st.batter).num : ''} · batea ${st.batter ? HANDS[S.player(st.batter).bats].toLowerCase() : ''}</span></span><span class="line">${esc(batLine(st, st.batter))}<br>${esc(seasonBat(g, st.batter))}</span></div>

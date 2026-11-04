@@ -254,9 +254,9 @@
     const nm = p => names(p);
     const parts = [];
     ev.mv.filter(m => m.f > 0).sort((a, b) => b.f - a.f).forEach(m => {
-      if (m.to === 4) parts.push(nm(m.p) + (counted ? ' anota' : ' llega a home pero la carrera no cuenta'));
+      if (m.to === 4) parts.push(nm(m.p) + (counted ? (m.pc ? ' pisa y anota' : ' anota') : ' llega a home pero la carrera no cuenta'));
       else if (m.to === 0) parts.push(nm(m.p) + ' es out en ' + BASE[m.f + 1]);
-      else if (m.to !== m.f) parts.push(nm(m.p) + ' avanza a ' + BASE[m.to]);
+      else if (m.to !== m.f) parts.push(nm(m.p) + (m.pc ? ' pisa y avanza a ' : ' avanza a ') + BASE[m.to] + (m.e ? ' por error' : ''));
     });
     return parts;
   }
@@ -322,9 +322,9 @@
       if (ev.k === 'WP' && ps) ps.WP++;
       if (ev.k === 'BK' && ps) ps.BK++;
       if (ev.k === 'PB') { const c = defenseMap(s, dteam)[2]; if (c) F(s, c).PB++; }
-      const parts = ev.mv.filter(m => m.to !== m.f).map(m => names(m.p) + (m.to === 4 ? ' anota' : m.to === 0 ? ' es out' : ' a ' + BASE[m.to]));
-      const lbl = RUNNER_EVENTS[ev.k] || ev.k;
-      s.log.push({ ...tag, text: (parts.length ? lbl + ': ' + parts.join(', ') + '.' : lbl + (ev.ef && ev.ef.length ? ' del ' + POS[ev.ef[0]] : '') + '.') + (res.outs ? ` Out: ${s.outs}` : ''), runs: res.scorers.length, outsBefore });
+      const parts = ev.mv.filter(m => m.to !== m.f).map(m => names(m.p) + (m.to === 4 ? ' anota' : m.to === 0 ? ' es out' + (ev.fs ? ' (' + ev.fs + ')' : '') : ' a ' + BASE[m.to] + (m.e && ev.k !== 'E' && ev.k !== 'PB' ? ' por error' : '')));
+      const lbl = (RUNNER_EVENTS[ev.k] || ev.k) + (ev.ef && ev.ef.length ? ' del ' + ev.ef.map(n => POS[n]).join(' y del ') : '');
+      s.log.push({ ...tag, text: (parts.length ? lbl + ': ' + parts.join(', ') + '.' : lbl + '.') + (res.outs ? ` Out: ${s.outs}` : ''), runs: res.scorers.length, outsBefore });
       if (s.outs >= 3) endHalf(s);
       return;
     }
@@ -393,7 +393,7 @@
     const dir = ev.dir ? (ev.dir === 'IF' ? ' dentro del cuadro' : ' por ' + DIR[ev.dir]) : '';
     const err = ev.ef && ev.ef.length ? ' del ' + POS[ev.ef[0]] : '';
     const T = {
-      GO: `${n} falla con rolling${at}${seq}`, FO: `${n} falla con fly${at}${seq}`, LO: `${n} batea línea${at}${seq}`, PF: `${n} falla con foul fly${at}${seq}`,
+      GO: `${n} falla con rolling${at}${seq}`, FO: `${n} falla con ${L.length && L[0] <= 6 ? 'elevado' : 'fly'}${at}${seq}`, LO: `${n} batea línea${at}${seq}`, PF: `${n} falla con foul fly${at}${seq}`,
       DP: `${n} batea para doble play${seq}`, DPR: `${n} batea para doble play${seq} y se embasa`, TP: `${n} batea para triple play${seq}`, TPR: `${n} batea para triple play${seq} y se embasa`,
       '1B': `${n} conecta hit${dir}`, '2B': `${n} conecta doble${dir}`, '3B': `${n} conecta triple${dir}`, HR: `${n} conecta jonrón${dir}`,
       BB: `${n} recibe base por bolas`, IBB: `${n} recibe base por bolas intencional`, HBP: `${n} es golpeado por el pitcher`, INT: `${n} llega a 1B por interferencia del catcher`,
@@ -409,7 +409,13 @@
     const parts = moveText(ev, names, counted);
     const bm = ev.mv.find(m => m.f === 0);
     if (bm && R0.g !== 'hit' && bm.to >= 2 && bm.to <= 3) parts.unshift('el bateador llega a ' + BASE[bm.to]);
-    if (bm && R0.g === 'hit' && R0.tb < bm.to && bm.to <= 3) parts.unshift('llega a ' + BASE[bm.to] + ' en el tiro');
+    const errBy = ev.ef && ev.ef.length ? ' del ' + ev.ef.map(x => POS[x]).join(' y del ') : '';
+    let errSaid = /error/.test(text);
+    if (bm && R0.g === 'hit' && R0.tb < bm.to && bm.to <= 3) {
+      if (errBy || bm.e) { parts.unshift('llega a ' + BASE[bm.to] + ' por error' + errBy); errSaid = true; }
+      else parts.unshift('llega a ' + BASE[bm.to] + ' en el tiro');
+    }
+    if (errBy && !errSaid) text += ', con error' + errBy; // p. ej. jugada de selección o sencillo con error en el tiro a otra base
     text += '.';
     if (parts.length) { const p = parts.join(', '); text += ' ' + p.charAt(0).toUpperCase() + p.slice(1) + '.'; }
     return text;
@@ -661,7 +667,8 @@
   // Innings a mostrar en la pizarra: un juego terminado no muestra el inning siguiente que nunca empezó
   function boardInnings(st, final, cfg) {
     let a = st.line.away.length; const h = st.line.home.length;
-    if (final && a > h && st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) && !st.line.away[a - 1]) a--;
+    // el juego ya terminó (aunque el anotador todavía no le haya dado a «Finalizar»): no se muestra el inning siguiente vacío
+    if ((final || gameOver(st, cfg)) && a > h && st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) && !st.line.away[a - 1]) a--;
     return Math.max((cfg && cfg.innings) || 9, a, h);
   }
   // Crónica automática del juego (la misma que propone la pantalla de cerrar el juego)

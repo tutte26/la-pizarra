@@ -27,7 +27,7 @@
   }
   function bug(g, st) {
     const A = team(g, 'away'), H = team(g, 'home');
-    const final = g.status === 'final';
+    const final = g.status === 'final' || (g.status === 'live' && E.gameOver(st, S.cat(g.champ, g.cat))); // terminó aunque falte darle a «Finalizar»
     const row = (T, sc, side) => `<div class="tv-row"><span class="tv-chip" style="background:${esc(T.color)}"></span><span class="tv-abbr">${esc(T.abbr)}</span><span class="tv-score">${sc}</span>${!final && st.offense === side ? '<span class="tv-bat">●</span>' : '<span class="tv-bat"></span>'}</div>`;
     const right = final ? `<div class="tv-final">FINAL${playedNote(g, st)}</div>`
       : g.status === 'scheduled' ? `<div class="tv-final">${esc(U().fmtTime(g.time))}</div>`
