@@ -661,7 +661,8 @@
   // Innings a mostrar en la pizarra: un juego terminado no muestra el inning siguiente que nunca empezó
   function boardInnings(st, final, cfg) {
     let a = st.line.away.length; const h = st.line.home.length;
-    if (final && a > h && st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) && !st.line.away[a - 1]) a--;
+    // el juego ya terminó (aunque el anotador todavía no le haya dado a «Finalizar»): no se muestra el inning siguiente vacío
+    if ((final || gameOver(st, cfg)) && a > h && st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) && !st.line.away[a - 1]) a--;
     return Math.max((cfg && cfg.innings) || 9, a, h);
   }
   // Crónica automática del juego (la misma que propone la pantalla de cerrar el juego)
