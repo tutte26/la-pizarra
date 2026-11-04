@@ -561,10 +561,18 @@
     let ng;
     if (ed != null) { const evs = g.events.slice(); evs[ed] = ev; ng = { ...g, events: evs }; delete sc.edit[g.id]; text = 'Corrigió una jugada: ' + text; }
     else ng = autoTie({ ...g, events: g.events.concat([ev]) });
+    // ¿esta jugada terminó el juego según las reglas de la categoría? (9 innings, dejado en el terreno, nocaut)
+    const cat = catOf(g);
+    const ended = ed == null && !E.gameOver(E.replay(g, null, cat), cat) && E.gameOver(E.replay(ng, null, cat), cat);
     save(ng, text);
     sc.draft[g.id] = newDraft();
+    const issues = E.checkGame(ng, S.names, cat);
+    if (ended) { // directo a cerrar: ganador, perdedor, salvado, hora final y crónica
+      delete sc.close[g.id]; go('#/anotar/' + g.id + '/cerrar');
+      toast(issues.length ? 'El juego terminó, pero hay jugadas por revisar.' : 'El juego terminó: confirma las decisiones y la hora final.');
+      return;
+    }
     rerender();
-    const issues = E.checkGame(ng, S.names, catOf(g));
     if (issues.length) toast('Guardado. Revisa las jugadas marcadas: algo no cuadra.');
   }
   function pitch(g, k) {
