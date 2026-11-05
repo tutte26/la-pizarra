@@ -10,7 +10,7 @@ const anz = JSON.parse(games).filter(r => r.data.away.endsWith('ANZ') || r.data.
 save('anz-games.json', JSON.stringify(anz));
 save('champ.json', await get(`${SUPA}/rest/v1/champs?select=id,data&id=eq.LVBP2627`, H));
 save('players.json', await get(`${SUPA}/rest/v1/players?select=id,team_id,data`, H));
-const sched = await get('https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=135&teamId=694&startDate=2026-11-03&endDate=2026-11-05');
+const sched = await get('https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=135&teamId=694&startDate=2026-11-04&endDate=2026-11-06');
 save('sched694.json', sched);
 const idx = [];
 for (const g of JSON.parse(sched).dates.flatMap(d => d.games)) {
