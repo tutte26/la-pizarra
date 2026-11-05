@@ -43,7 +43,7 @@ async function upsert(table, rows) {
 (async () => {
   try { if (!GAME_ID) throw new Error('Falta JUEGO'); await login(); }
   catch (e) { log.errors.push('FALLO: ' + e.message); saveLog(); process.exit(1); }
-  let lastSig = '';
+  let lastSig = '', cachePl = null;
   for (;;) {
     log.checks++;
     try {
@@ -55,7 +55,9 @@ async function upsert(table, rows) {
       const r = await fetch(`${MLB}/api/v1.1/game/${g.mlbPk}/feed/live`, { headers: { 'User-Agent': 'LaPizarra/1.0' } });
       if (!r.ok) throw new Error('MLB ' + r.status);
       const feed = await r.json(), bx = feed.liveData.boxscore, state = feed.gameData.status.abstractGameState;
-      const players = (await select('players', `select=id,team_id,data&team_id=in.(${g.away},${g.home})`)).map(x => ({ ...x.data, id: x.id, team: x.team_id }));
+      // los peloteros se leen una vez cada 10 minutos (no en cada revisión) para no gastar transferencia de la base de datos
+      if (!cachePl || Date.now() - cachePl.at > 10 * 60e3) cachePl = { at: Date.now(), list: (await select('players', `select=id,team_id,data&team_id=in.(${g.away},${g.home})`)).map(x => ({ ...x.data, id: x.id, team: x.team_id })) };
+      const players = cachePl.list;
       const newPlayers = [];
       const ourId = (side, id) => {
         const team = g[side], ours = players.filter(p => p.team === team);
@@ -95,6 +97,7 @@ async function upsert(table, rows) {
         const again = (await select('games', `select=data&id=eq.${GAME_ID}`))[0].data;
         if (started(again)) { note('Ya hay jugadas anotadas en La Pizarra: no toco nada más.'); break; }
         if (newPlayers.length) await upsert('players', newPlayers.map(p => ({ id: p.id, team_id: p.team, data: p })));
+        if (newPlayers.length) cachePl = null;
         await upsert('games', [{ id: row.id, champ_id: g.champ, cat_id: g.cat, data: ng }]);
         lastSig = sig; log.writes++;
         const nm = id => (players.find(p => p.id === id) || {}).name || id;

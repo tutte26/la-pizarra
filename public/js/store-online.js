@@ -69,13 +69,32 @@
   function applyOutbox() { // lo que todavía no se ha subido se ve igual en la pantalla
     Object.values(outbox).forEach(o => { if (o.op === 'upsert') applyRow(o.table, o.row); else removeRow(o.table, o.row.id); });
   }
-  function saveCache() {
-    try {
-      const snap = JSON.stringify({ at: Date.now(), champs: D.champs, teams: Object.values(D.teams).map(t => ROW.teams(t)), players: Object.values(D.players), games: D.games });
-      if (snap.length < 4000000) localStorage.setItem(CACHE, snap);
-    } catch (e) {}
+  // ---------- Copia local en el navegador (IndexedDB) y carga incremental ----------
+  // Se guarda lo último que mandó la base de datos y, al abrir la página, solo se piden las filas que cambiaron desde
+  // entonces (updated_at). Así cada visita (y cada fuente del OBS) no vuelve a descargar todos los juegos.
+  const TABLES = ['champs', 'teams', 'players', 'games'];
+  let RC = null; // { v: 2, since: { tabla: fecha }, rows: { tabla: { id: fila } } } — solo lo confirmado por el servidor
+  let idbP = null;
+  function idb() {
+    if (!idbP) idbP = new Promise((res, rej) => { try { const r = root.indexedDB.open('la-pizarra', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+    return idbP;
   }
-  function loadCache() {
+  async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+  async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+  const later = (a, b) => (!a ? b : !b ? a : (Date.parse(b) > Date.parse(a) ? b : a));
+  function buildD() { // arma los datos de la página a partir de la copia confirmada
+    D.champs.length = 0; D.games.length = 0; Object.keys(D.teams).forEach(k => delete D.teams[k]); Object.keys(D.players).forEach(k => delete D.players[k]);
+    const R = t => Object.values((RC.rows || {})[t] || {}).map(r => ({ id: r.id, data: clone(r.data) }));
+    R('players').forEach(r => { r.data.id = r.id; D.players[r.id] = r.data; });
+    R('champs').forEach(r => applyRow('champs', r)); R('teams').forEach(r => applyRow('teams', r)); R('games').forEach(r => applyRow('games', r, true));
+  }
+  function saveCache() {
+    if (!RC) return;
+    idbSet('copia', RC).then(() => { try { localStorage.removeItem(CACHE); } catch (e) {} }).catch(() => {});
+  }
+  function keepRow(table, row) { if (RC && row && row.id) { RC.rows[table] = RC.rows[table] || {}; RC.rows[table][row.id] = row; if (row.updated_at) RC.since[table] = later(RC.since[table], row.updated_at); } }
+  function dropRow(table, id) { if (RC && RC.rows[table]) delete RC.rows[table][id]; }
+  function loadCache() { // copia vieja (versión anterior, en localStorage) por si no hay señal
     try {
       const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (!c) return false;
       c.champs.forEach(x => applyRow('champs', { id: x.id, data: x }));
@@ -125,10 +144,12 @@
   root.addEventListener('offline', () => { connected = false; bump(false); });
 
   // ---------- Carga inicial y tiempo real ----------
-  async function fetchAll(table, cols) {
+  async function fetchAll(table, cols, since) {
     const out = []; let from = 0;
     for (;;) {
-      const { data, error } = await sb.from(table).select(cols).range(from, from + 999);
+      let q = sb.from(table).select(cols);
+      if (since) q = q.gte('updated_at', since);
+      const { data, error } = await q.range(from, from + 999);
       if (error) throw error;
       out.push(...data);
       if (data.length < 1000) break;
@@ -137,17 +158,25 @@
     return out;
   }
   async function load() {
+    let c = null; try { c = await idbGet('copia'); } catch (e) {}
+    if (c && c.v === 2 && c.rows) { RC = c; buildD(); applyOutbox(); ready = true; bump(true); } // se ve la copia mientras llega lo nuevo
     try {
-      const [c, t, p, g] = await Promise.all([fetchAll('champs', 'id,data'), fetchAll('teams', 'id,data'), fetchAll('players', 'id,data'), fetchAll('games', 'id,data')]);
-      D.champs.length = 0; D.games.length = 0; Object.keys(D.teams).forEach(k => delete D.teams[k]); Object.keys(D.players).forEach(k => delete D.players[k]);
-      p.forEach(r => { r.data.id = r.id; D.players[r.id] = r.data; });
-      c.forEach(r => applyRow('champs', r)); t.forEach(r => applyRow('teams', r)); g.forEach(r => applyRow('games', r));
+      const since = (RC && RC.since) || {};
+      const got = await Promise.all(TABLES.map(async t => ({ t, rows: await fetchAll(t, 'id,data,updated_at', since[t]), ids: since[t] ? await fetchAll(t, 'id') : null })));
+      const nr = RC || { v: 2, since: {}, rows: {} };
+      got.forEach(({ t, rows, ids }) => {
+        const m = since[t] ? (nr.rows[t] || {}) : {};
+        rows.forEach(r => { m[r.id] = r; nr.since[t] = later(nr.since[t], r.updated_at); });
+        if (ids) { const keep = new Set(ids.map(r => r.id)); Object.keys(m).forEach(id => { if (!keep.has(id)) delete m[id]; }); } // borrados
+        nr.rows[t] = m;
+      });
+      RC = nr; buildD();
       connected = true;
       saveCache();
     } catch (e) {
       console.warn('La Pizarra: sin conexión, uso la última copia guardada', e);
       connected = false;
-      loadCache();
+      if (!RC) loadCache();
     }
     applyOutbox();
     ready = true; bump(true);
@@ -157,11 +186,11 @@
     const ch = sb.channel('la-pizarra');
     ['champs', 'teams', 'players', 'games'].forEach(table => {
       ch.on('postgres_changes', { event: '*', schema: 'public', table }, p => {
-        if (p.eventType === 'DELETE') removeRow(table, p.old && p.old.id);
+        if (p.eventType === 'DELETE') { dropRow(table, p.old && p.old.id); removeRow(table, p.old && p.old.id); }
         // Un cambio que llega de la base de datos manda, salvo que este navegador tenga un cambio suyo sin subir de ese juego.
         // (No se compara la hora: si el reloj del teléfono está adelantado, se perdían los cambios hechos desde otro lado.)
-        else if (table === 'games' && p.new && outbox['games|' + p.new.id]) return;
-        else applyRow(table, p.new, table === 'games');
+        else if (table === 'games' && p.new && outbox['games|' + p.new.id]) { keepRow(table, p.new); return; }
+        else { keepRow(table, p.new); applyRow(table, p.new && { ...p.new, data: clone(p.new.data) }, table === 'games'); }
         bump(true);
         clearTimeout(subscribe.t); subscribe.t = setTimeout(saveCache, 3000);
       });
