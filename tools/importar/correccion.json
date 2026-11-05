@@ -1,1 +1,51 @@
-[{"juego":"LVBP2627-20","texto":"Hora de inicio y duración según MLB.","tiempos":true,"umps":true}]
+[
+ {
+  "juego": "LVBP2627-21",
+  "texto": "Corregido con MLB: en el 8° la carrera de Jesús Sucre no es impulsada de Hernán Pérez (MLB la da como avance en el tiro). Hora y duración según MLB.",
+  "ops": [
+   {
+    "op": "set",
+    "at": 289,
+    "expect": {
+     "r": "1B",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 2,
+       "p": "MLB-491696",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "MLB-541650",
+       "to": 1
+      }
+     ],
+     "bat": "MLB-541650",
+     "dir": "CF"
+    },
+    "value": {
+     "r": "1B",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 2,
+       "p": "MLB-491696",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "MLB-541650",
+       "to": 1
+      }
+     ],
+     "bat": "MLB-541650",
+     "dir": "CF",
+     "rbi": 0
+    }
+   }
+  ],
+  "tiempos": true,
+  "umps": true
+ }
+]
