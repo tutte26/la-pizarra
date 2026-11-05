@@ -24,6 +24,7 @@
         select(cols) { if (q.action === 'select') q.cols = cols; return b; },
         range(s, e) { q.range = [s, e]; return b; },
         eq(c, v) { q.filters.push([c, v]); return b; },
+        gte(c, v) { q.filters.push([c, v, 'gte']); return b; },
         order(c) { q.order = c; return b; },
         maybeSingle() { q.single = true; return b; },
         upsert(p) { q.action = 'upsert'; q.payload = p; return b; },
