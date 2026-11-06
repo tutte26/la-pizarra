@@ -54,6 +54,11 @@ try {
         else if (o.op === 'insert') g.events.splice(o.at, 0, o.value);
         else g.events[o.at] = o.value;
       }
+      if (C.trimAudit) { // el registro guardaba cada jugada (ya están en «Jugadas»): se dejan solo las acciones del anotador
+        const keep = /^(Preparó|Finalizó|Reabrió|Deshizo|Eliminó|Corrigió|Cambió|Editó|Alineaci|Corregido|Hora de inicio|Árbitros|Lineup|Jugadas puestas|Reinici|Pospuest|Suspend)/;
+        const before = (g.audit || []).length; g.audit = (g.audit || []).filter(a => keep.test(a.text || ''));
+        L.cambios.push(`registro: ${before} → ${g.audit.length} entradas`);
+      }
       const m = { ...(g.meta || {}) };
       if (C.umps) { const off = {}; (feed.liveData.boxscore.officials || []).forEach(x => { off[x.officialType] = x.official.fullName; }); const u = m.umps || {};
         m.umps = { ppal: u.ppal || off['Home Plate'] || '', b1: u.b1 || off['First Base'] || '', b2: u.b2 || off['Second Base'] || '', b3: u.b3 || off['Third Base'] || '' }; }

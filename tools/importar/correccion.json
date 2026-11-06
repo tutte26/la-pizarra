@@ -1,51 +1,102 @@
 [
  {
+  "juego": "LVBP2627-2",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-3",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-4",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-5",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-6",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-7",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-8",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-9",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-10",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-11",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-12",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-13",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-14",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-15",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-16",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-17",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-18",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-19",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
+  "juego": "LVBP2627-20",
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
+ },
+ {
   "juego": "LVBP2627-21",
-  "texto": "Corregido con MLB: en el 8° la carrera de Jesús Sucre no es impulsada de Hernán Pérez (MLB la da como avance en el tiro). Hora y duración según MLB.",
-  "ops": [
-   {
-    "op": "set",
-    "at": 289,
-    "expect": {
-     "r": "1B",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-491696",
-       "to": 4
-      },
-      {
-       "f": 0,
-       "p": "MLB-541650",
-       "to": 1
-      }
-     ],
-     "bat": "MLB-541650",
-     "dir": "CF"
-    },
-    "value": {
-     "r": "1B",
-     "t": "pa",
-     "mv": [
-      {
-       "f": 2,
-       "p": "MLB-491696",
-       "to": 4
-      },
-      {
-       "f": 0,
-       "p": "MLB-541650",
-       "to": 1
-      }
-     ],
-     "bat": "MLB-541650",
-     "dir": "CF",
-     "rbi": 0
-    }
-   }
-  ],
-  "tiempos": true,
-  "umps": true
+  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
+  "trimAudit": true
  }
 ]
