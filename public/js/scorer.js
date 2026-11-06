@@ -564,7 +564,7 @@
     // ¿esta jugada terminó el juego según las reglas de la categoría? (9 innings, dejado en el terreno, nocaut)
     const cat = catOf(g);
     const ended = ed == null && !E.gameOver(E.replay(g, null, cat), cat) && E.gameOver(E.replay(ng, null, cat), cat);
-    save(ng, text);
+    save(ng, ed != null ? text : null); // las jugadas ya quedan en «Jugadas»: el registro guarda solo correcciones y acciones del anotador
     sc.draft[g.id] = newDraft();
     const issues = E.checkGame(ng, S.names, cat);
     if (ended) { // directo a cerrar: ganador, perdedor, salvado, hora final y crónica

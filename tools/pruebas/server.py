@@ -1,5 +1,5 @@
 # Servidor de prueba: sirve la página y simula Supabase (auth, RLS del schema.sql, tiempo real por SSE)
-import json, os, sys, threading, uuid, queue, time
+import datetime, json, os, sys, threading, uuid, queue, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = sys.argv[1]; PORT = int(sys.argv[2])
@@ -40,7 +40,7 @@ def op(body):
     uid = TOKENS.get(body.get('token'))
     t = body['table']; a = body['action']; f = body.get('filters') or []
     STATS['ops'] += 1
-    def match(r): return all(str(r.get(c)) == str(v) for c, v in f)
+    def match(r): return all((str(r.get(x[0]) or '') >= str(x[1])) if len(x) > 2 and x[2] == 'gte' else str(r.get(x[0])) == str(x[1]) for x in f)
     if t == 'access': rows = DB['access']
     else: rows = list(DB[t].values())
     if a == 'select':
@@ -50,6 +50,8 @@ def op(body):
         cols = body.get('cols')
         if cols and cols != '*': out = [{k: r.get(k) for k in cols.split(',')} for r in out]
         out = json.loads(json.dumps(out))
+        STATS['bytes_out'] = STATS.get('bytes_out', 0) + len(json.dumps(out))
+        if os.environ.get('MOCK_LOG'): print('SELECT', t, f, body.get('cols'), len(out), len(json.dumps(out)), flush=True)
         if body.get('single'): return {'data': out[0] if out else None, 'error': None}
         return {'data': out, 'error': None}
     if a in ('upsert', 'insert'):
@@ -67,7 +69,7 @@ def op(body):
             r = json.loads(json.dumps(r))
             if t == 'access': DB['access'].append(r); continue
             ev = 'UPDATE' if r['id'] in DB[t] else 'INSERT'
-            r['updated_at'] = time.time(); DB[t][r['id']] = r; STATS['writes'] += 1
+            r['updated_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat(); DB[t][r['id']] = r; STATS['writes'] += 1
             push(t, ev, new=r)
         return {'data': None, 'error': None}
     if a == 'update':
