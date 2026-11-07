@@ -165,10 +165,13 @@ async function syncCalendar(games, j) {
     if (!untouched) { log.games.skipped++; continue; }
     const before = JSON.stringify(g);
     if (!g.mlbPk) { g.mlbPk = m.gamePk; log.games.linked++; }
-    {
+    if (/^Postponed/.test(m.status.detailedState)) {
+      // pospuesto: no se mueve la fecha (puede que ya tenga la nueva); cuando MLB lo reprograme, la entrada nueva trae la fecha
+      if (!g.postponed) g.postponed = true;
+    } else {
       const t = m.status.startTimeTBD ? g.time : when.time;
       if (g.date !== day || g.time !== t) { log.games.moved.push(`${g.num}: ${g.date} ${g.time} -> ${day} ${t}`); g.date = day; g.time = t; }
-      if (m.status.detailedState === 'Postponed') g.postponed = true; else delete g.postponed;
+      delete g.postponed;
     }
     if (JSON.stringify(g) !== before) { g.updatedAt = Date.now(); changed.set(g.id, g); }
   }
