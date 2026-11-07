@@ -173,8 +173,8 @@ async function syncCalendar(games, j) {
       if (g.date !== day || g.time !== t) { log.games.moved.push(`${g.num}: ${g.date} ${g.time} -> ${day} ${t}`); g.date = day; g.time = t; }
       delete g.postponed;
       // dobles juegos a 7 innings (MLB lo trae como scheduledInnings)
-      if (m.scheduledInnings && m.scheduledInnings !== 9) { if (g.innings !== m.scheduledInnings) { g.innings = m.scheduledInnings; log.games.moved.push(`${g.num}: ${g.innings} innings`); } }
-      else if (m.scheduledInnings === 9 && g.innings) delete g.innings;
+      // (nunca se quitan: si el anotador puso 7 a mano, se respeta aunque MLB todavía diga 9)
+      if (m.scheduledInnings && m.scheduledInnings !== 9 && g.innings !== m.scheduledInnings) { g.innings = m.scheduledInnings; log.games.moved.push(`${g.num}: ${g.innings} innings`); }
     }
     if (JSON.stringify(g) !== before) { g.updatedAt = Date.now(); changed.set(g.id, g); }
   }
