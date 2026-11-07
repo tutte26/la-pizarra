@@ -32,7 +32,7 @@
   const rerender = () => U().render();
   const toast = m => U().toast(m);
   const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-  const catOf = g => S.cat(g.champ, g.cat);
+  const catOf = g => E.gameCfg(g, S.cat(g.champ, g.cat)); // con los innings propios del juego (dobles juegos a 7)
   const st0 = g => E.replay(g, S.names, catOf(g));
 
   function save(g, text) {

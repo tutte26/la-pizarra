@@ -116,6 +116,7 @@ const PA_END = /^(single|double|triple|home_run|walk|intent_walk|hit_by_pitch|st
       const c = convert(final ? feed : liveFeed(feed), pid);
       if (c.problems.length) note('avisos: ' + c.problems.join('; '));
       const draft = { ...game, status: final ? 'final' : 'live', lineups: c.lineups, pitchers: c.pitchers, events: c.events };
+      { const si = feed.liveData.linescore.scheduledInnings; if (si && si !== 9) draft.innings = si; else delete draft.innings; } // dobles juegos a 7
       complete(draft, cat);
       draft.events = [...notes, ...draft.events];
       const s = E.replay(draft, x => x, cat), ls = feed.liveData.linescore.teams;
