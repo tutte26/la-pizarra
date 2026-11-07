@@ -172,6 +172,9 @@ async function syncCalendar(games, j) {
       const t = m.status.startTimeTBD ? g.time : when.time;
       if (g.date !== day || g.time !== t) { log.games.moved.push(`${g.num}: ${g.date} ${g.time} -> ${day} ${t}`); g.date = day; g.time = t; }
       delete g.postponed;
+      // dobles juegos a 7 innings (MLB lo trae como scheduledInnings)
+      if (m.scheduledInnings && m.scheduledInnings !== 9) { if (g.innings !== m.scheduledInnings) { g.innings = m.scheduledInnings; log.games.moved.push(`${g.num}: ${g.innings} innings`); } }
+      else if (m.scheduledInnings === 9 && g.innings) delete g.innings;
     }
     if (JSON.stringify(g) !== before) { g.updatedAt = Date.now(); changed.set(g.id, g); }
   }
@@ -216,6 +219,7 @@ async function importResults(games, players, sched, cat, teamName) {
     try {
       const c = convert(feed, pid);
       const draft = { ...g, status: 'final', lineups: c.lineups, pitchers: c.pitchers, events: c.events };
+      { const si = feed.liveData.linescore.scheduledInnings; if (si && si !== 9) draft.innings = si; else delete draft.innings; } // dobles juegos a 7
       complete(draft, cat);
       const v = verify(feed, draft, pid, cat);
       delete draft._fixes;

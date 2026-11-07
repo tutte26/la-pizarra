@@ -439,6 +439,7 @@
 
   // ---------- Decisiones: ganador, perdedor, salvado (Regla 9.17, 9.19) ----------
   function decisions(s, game, cfg) {
+    cfg = gameCfg(game, cfg);
     const out = { W: null, L: null, S: null };
     if (s.score.away === s.score.home) return out;
     const win = s.score.away > s.score.home ? 'away' : 'home', lose = otherTeam(win);
@@ -467,8 +468,18 @@
   }
 
   // ---------- Reproducir un juego ----------
+  /* Innings de un juego en particular (p. ej. dobles juegos a 7 innings): ajusta la categoría para ese juego.
+     Los extra innings empiezan igual de seguido (si la categoría pone corredor desde el 10°, en un juego a 7 es desde el 8°). */
+  function gameCfg(game, cfg) {
+    const n = game && parseInt(game.innings, 10);
+    if (!n || !cfg || n === (cfg.innings || 9)) return cfg;
+    const base = cfg.innings || 9, ex = cfg.extra || { from: base + 1, bases: [] };
+    return { ...cfg, innings: n, extra: { ...ex, from: Math.max(n + 1, (ex.from || base + 1) - (base - n)) } };
+  }
   function replay(game, names, cfg) {
+    cfg = gameCfg(game, cfg);
     const s = newState(game);
+    s.cfg = cfg;
     ['away', 'home'].forEach(t => {
       s.lineup[t].forEach(x => addAppear(s, t, x.p));
       if (s.pitcher[t]) { addPitcher(s, t, s.pitcher[t]); P(s, s.pitcher[t]).GS = 1; P(s, s.pitcher[t]).G = 1; }
@@ -631,6 +642,7 @@
 
   /* ¿Terminó el juego? (Regla 7.01 y nocaut de la categoría). Devuelve 'regular', 'walkoff', 'mercy' o null. */
   function gameOver(st, cfg) {
+    cfg = st.cfg || cfg; // el estado ya trae los innings de ese juego
     const N = (cfg && cfg.innings) || 9, a = st.score.away, h = st.score.home;
     const started = st.log.some(l => l.inning === st.inning && l.half === st.half && !l.info);
     const mercy = (cfg && cfg.mercy) || [];
@@ -669,7 +681,7 @@
     let a = st.line.away.length; const h = st.line.home.length;
     // el juego ya terminó (aunque el anotador todavía no le haya dado a «Finalizar»): no se muestra el inning siguiente vacío
     if ((final || gameOver(st, cfg)) && a > h && st.half === 0 && st.outs === 0 && !st.bases.some(Boolean) && !st.line.away[a - 1]) a--;
-    return Math.max((cfg && cfg.innings) || 9, a, h);
+    return Math.max(((st.cfg || cfg) && (st.cfg || cfg).innings) || 9, a, h);
   }
   // Crónica automática del juego (la misma que propone la pantalla de cerrar el juego)
   function chronicle(st, A, H, names, cfg) {
@@ -692,7 +704,7 @@
     const last = n => String(n || '').split(' ').slice(1).join(' ') || String(n || '');
     return ROSTER_GROUPS.map(([key, label]) => ({ key, label, list: players.filter(p => rosterGroup(p.pos) === key).sort((a, b) => (POS_ORDER[a.pos] || 9) - (POS_ORDER[b.pos] || 9) || last(a.name).localeCompare(last(b.name), 'es')) })).filter(g => g.list.length);
   }
-  const api = { hitter, posLabel, seasonLine, boardInnings, chronicle, rosterGroup, rosterGroups, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
+  const api = { gameCfg, hitter, posLabel, seasonLine, boardInnings, chronicle, rosterGroup, rosterGroups, POS, POS_NUM, BASE, DIR, RESULTS, RUNNER_EVENTS, PITCH, parseSeq, replay, apply, aggregate, standings, batRates, pitRates, fldRates, fmtAvg, fmtIP, fmt2, defaultMoves, defaultRBI, proof, checkGame, gameOver, decisions, emptyBat, emptyPit, emptyFld };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LP = root.LP || {}; root.LP.engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
