@@ -54,6 +54,15 @@ try {
         else if (o.op === 'insert') g.events.splice(o.at, 0, o.value);
         else g.events[o.at] = o.value;
       }
+      if (C.reset) { // juego pospuesto que se vuelve a jugar desde cero: queda programado, sin jugadas ni lineups (la copia queda en el respaldo)
+        if (row.data.status === 'final') throw new Error('el juego está finalizado: no lo reinicio');
+        const sc = (g.meta || {}).scorers;
+        g.status = 'scheduled'; g.events = []; delete g.lineups; delete g.pitchers; delete g.news; delete g.endReason; delete g.decOverride; delete g.npOverride;
+        g.meta = sc ? { scorers: sc } : {};
+        if (C.reset.date) g.date = C.reset.date; if (C.reset.time) g.time = C.reset.time;
+        g.postponed = true;
+        L.cambios.push(`reiniciado: ${row.data.events.length} jugadas guardadas en el respaldo; nueva fecha ${g.date} ${g.time}`);
+      }
       if (C.trimAudit) { // el registro guardaba cada jugada (ya están en «Jugadas»): se dejan solo las acciones del anotador
         const keep = /^(Preparó|Finalizó|Reabrió|Deshizo|Eliminó|Corrigió|Cambió|Editó|Alineaci|Corregido|Hora de inicio|Árbitros|Lineup|Jugadas puestas|Reinici|Pospuest|Suspend)/;
         const before = (g.audit || []).length; g.audit = (g.audit || []).filter(a => keep.test(a.text || ''));

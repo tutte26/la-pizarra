@@ -1,102 +1,11 @@
 [
  {
-  "juego": "LVBP2627-2",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-3",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-4",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-5",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-6",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-7",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-8",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-9",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-10",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-11",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-12",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-13",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-14",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-15",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-16",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-17",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-18",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-19",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-20",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
- },
- {
-  "juego": "LVBP2627-21",
-  "texto": "Registro limpiado: se quitaron las jugadas repetidas (siguen en «Jugadas»).",
-  "trimAudit": true
+  "juego": "LVBP2627-22",
+  "texto": "Pospuesto por lluvia en el 3er inning (5 nov): se jugará de nuevo desde el inicio el 3 de diciembre (doble juego). Las 99 jugadas anotadas quedaron en el respaldo.",
+  "verificar": false,
+  "reset": {
+   "date": "2026-12-03",
+   "time": "17:00"
+  }
  }
 ]
