@@ -171,7 +171,8 @@
       <div class="field-row"><label for="geH">Home club</label><select class="input" id="geH">${tOpts(ge.home)}</select></div>
       <div class="field-row"><label for="geD">Fecha</label><input class="input" id="geD" type="date" value="${esc(ge.date)}"></div>
       <div class="field-row"><label for="geT">Hora</label><input class="input" id="geT" type="time" value="${esc(ge.time)}"></div>
-      <div class="field-row"><label for="geS">Estadio</label><input class="input" id="geS" value="${esc(ge.stadium || '')}"></div></div>
+      <div class="field-row"><label for="geS">Estadio</label><input class="input" id="geS" value="${esc(ge.stadium || '')}"></div>
+      <div class="field-row"><label for="geI">Innings</label><input class="input sm-input" id="geI" inputmode="numeric" placeholder="${esc(String((S.cat(ad.champ, ad.cat) || {}).innings || 9))}" value="${esc(ge.innings ? String(ge.innings) : '')}"><span class="legend">Vacío = los de la categoría. Ej.: 7 en un doble juego.</span></div></div>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-ad="game-cancel">Cancelar</button><button class="btn primary" data-ad="game-save">Guardar juego</button></div></section>`;
   }
   function roundRobin(ids) {
@@ -272,19 +273,23 @@
         S.addPlayers(ad.teamEdit.id, players); ad.paste = ''; rerender(); toast(players.length + ' peloteros agregados' + (bad.length ? ' · ' + bad.length + ' líneas no se entendieron' : '') + '.'); return;
       }
       case 'game-new': ad.gameEdit = { isNew: true, away: '', home: '', date: S.today, time: '19:00', stadium: '' }; rerender(); return;
-      case 'game-edit': { const g = S.game(v); ad.gameEdit = { id: g.id, num: g.num, away: g.away, home: g.home, date: g.date, time: g.time, stadium: g.stadium }; rerender(); return; }
+      case 'game-edit': { const g = S.game(v); ad.gameEdit = { id: g.id, num: g.num, away: g.away, home: g.home, date: g.date, time: g.time, stadium: g.stadium, innings: g.innings }; rerender(); return; }
       case 'game-cancel': ad.gameEdit = null; rerender(); return;
       case 'game-save': {
         const ge = ad.gameEdit; const away = val('geA'), home = val('geH');
         if (!away || !home || away === home) { toast('Escoge dos equipos distintos.'); return; }
         if (ge.isNew) { S.createGame({ champ: ad.champ, cat: ad.cat, away, home, date: val('geD') || S.today, time: val('geT') || '19:00', stadium: val('geS') }); }
-        else { const g = S.game(ge.id); S.saveGame({ ...g, away, home, date: val('geD') || g.date, time: val('geT') || g.time, stadium: val('geS') }, { user: user().name, text: 'Editó el juego desde la administración.' }); }
+        else {
+          const g = S.game(ge.id), inn = parseInt(val('geI'), 10), ng = { ...g, away, home, date: val('geD') || g.date, time: val('geT') || g.time, stadium: val('geS') };
+          if (inn >= 3 && inn <= 12 && inn !== ((S.cat(g.champ, g.cat) || {}).innings || 9)) ng.innings = inn; else delete ng.innings;
+          S.saveGame(ng, { user: user().name, text: 'Editó el juego desde la administración.' });
+        }
         ad.gameEdit = null; rerender(); toast('Juego guardado.'); return;
       }
       case 'game-reset': {
         if (!arm('r:' + v)) return;
         const g = S.game(v); if (!g) return;
-        const keep = ['id', 'champ', 'cat', 'group', 'num', 'week', 'date', 'time', 'stadium', 'away', 'home'];
+        const keep = ['id', 'champ', 'cat', 'group', 'num', 'week', 'date', 'time', 'stadium', 'away', 'home', 'innings', 'mlbPk', 'postponed'];
         const fresh = { status: 'scheduled', events: [] }; keep.forEach(k => { if (g[k] !== undefined) fresh[k] = g[k]; });
         S.saveGame(fresh);
         rerender(); toast('Juego ' + g.num + ' reiniciado: vuelve a estar por jugar.'); return;
