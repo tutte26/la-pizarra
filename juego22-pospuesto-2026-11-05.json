@@ -1,0 +1,803 @@
+{
+ "id": "LVBP2627-22",
+ "data": {
+  "id": "LVBP2627-22",
+  "cat": "pro",
+  "num": 22,
+  "away": "LVBP2627-pro-ANZ",
+  "date": "2026-11-05",
+  "home": "LVBP2627-pro-LAR",
+  "meta": {
+   "end": null,
+   "umps": {
+    "b1": "Juan Gomez",
+    "b2": "Rafael Lopez",
+    "b3": "Franklin Carrasco",
+    "ppal": "Leo Nieves"
+   },
+   "start": "19:00",
+   "scorers": {
+    "oficial": "Jesus Marval",
+    "auxiliar": ""
+   },
+   "duration": null
+  },
+  "time": "19:00",
+  "week": 4,
+  "audit": [
+   {
+    "at": "2026-11-05T21:39:44.066Z",
+    "text": "Alineaciónes cargadas desde MLB (visitante y home club).",
+    "user": "Importador"
+   },
+   {
+    "at": "2026-11-05T22:24:13.209Z",
+    "text": "Preparó los lineups y empezó el juego.",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:07:32.360Z",
+    "text": "Herlis Rodriguez se poncha cantado. Out: 1",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:09:06.110Z",
+    "text": "Hernán Pérez se poncha tirándole. Out: 2",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:10:00.852Z",
+    "text": "Gabriel Gonzalez falla con rolling al SS (6-3). Out: 3",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:14:21.351Z",
+    "text": "Rafael Ortega falla con rolling al 2B (4-3). Out: 1",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:15:47.390Z",
+    "text": "Luisangel Acuña se poncha tirándole. Out: 2",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:17:01.897Z",
+    "text": "Ildemaro Vargas conecta doble por el left field.",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:17:51.283Z",
+    "text": "Yohendrick Piñango falla con rolling al 2B (4-3). Out: 3",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:21:15.799Z",
+    "text": "Balbino Fuenmayor se poncha tirándole. Out: 1",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:21:47.964Z",
+    "text": "Leonel Valera conecta hit por el center field.",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:23:39.850Z",
+    "text": "Carlos Mendoza batea para doble play (1-6-6-3). Leonel Valera es out en 2B. Out: 3",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:27:30.959Z",
+    "text": "Everson Pereira falla con elevado al 1B (F3). Out: 1",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:29:59.507Z",
+    "text": "Danry Vasquez falla con rolling al 2B (4-3). Out: 2",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:31:51.076Z",
+    "text": "Carlos Pérez falla con elevado al 1B (F3). Out: 3",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:37:33.246Z",
+    "text": "Robert Perez Jr. recibe base por bolas.",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:39:09.712Z",
+    "text": "Ronald Rosario se embasa por jugada de selección (5-4). Robert Perez Jr. es out en 2B. Out: 1",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:42:44.032Z",
+    "text": "Jose Sanchez falla con rolling al 3B (5-3). Ronald Rosario avanza a 2B. Out: 2",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:46:36.129Z",
+    "text": "Herlis Rodriguez conecta doble por el center field. Ronald Rosario anota. 1 CI.",
+    "user": "Jesus Marval"
+   },
+   {
+    "at": "2026-11-05T23:47:30.855Z",
+    "text": "Hernán Pérez falla con rolling al SS (6-3). Out: 3",
+    "user": "Jesus Marval"
+   }
+  ],
+  "champ": "LVBP2627",
+  "group": "A",
+  "mlbPk": 870024,
+  "events": [
+   {
+    "t": "note",
+    "text": "Inicio del juego: 7:00 pm."
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "r": "KC",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-607439",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-607439"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "r": "K",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-541650",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-541650"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "GO",
+    "t": "pa",
+    "fs": "6-3",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-694224",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-694224"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "GO",
+    "t": "pa",
+    "fs": "4-3",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-542364",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-542364"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "r": "K",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-682668",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-682668"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "2B",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-545121",
+      "to": 2
+     }
+    ],
+    "bat": "MLB-545121",
+    "dir": "LF"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "GO",
+    "t": "pa",
+    "fs": "4-3",
+    "mv": [
+     {
+      "f": 2,
+      "p": "MLB-545121",
+      "to": 2
+     },
+     {
+      "f": 0,
+      "p": "MLB-682818",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-682818"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "r": "K",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-515768",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-515768"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "1B",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-665987",
+      "to": 1
+     }
+    ],
+    "bat": "MLB-665987",
+    "dir": "CF"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "DP",
+    "t": "pa",
+    "fs": "1-6-6-3",
+    "mv": [
+     {
+      "f": 1,
+      "p": "MLB-665987",
+      "to": 0
+     },
+     {
+      "f": 0,
+      "p": "MLB-685332",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-685332"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "FO",
+    "t": "pa",
+    "fs": "F3",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-677592",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-677592"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "GO",
+    "t": "pa",
+    "fs": "4-3",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-606281",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-606281"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "FO",
+    "t": "pa",
+    "fs": "F3",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-542208",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-542208"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "S",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "r": "BB",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 0,
+      "p": "MLB-672596",
+      "to": 1
+     }
+    ],
+    "bat": "MLB-672596"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "FC",
+    "t": "pa",
+    "fs": "5-4",
+    "mv": [
+     {
+      "f": 1,
+      "p": "MLB-672596",
+      "to": 0
+     },
+     {
+      "f": 0,
+      "p": "MLB-691385",
+      "to": 1
+     }
+    ],
+    "bat": "MLB-691385"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "C",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "GO",
+    "t": "pa",
+    "fs": "5-3",
+    "mv": [
+     {
+      "f": 1,
+      "p": "MLB-691385",
+      "to": 2
+     },
+     {
+      "f": 0,
+      "p": "PMVE827Z04YX",
+      "to": 0
+     }
+    ],
+    "bat": "PMVE827Z04YX"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "F",
+    "t": "p"
+   },
+   {
+    "k": "B",
+    "t": "p"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "2B",
+    "t": "pa",
+    "mv": [
+     {
+      "f": 2,
+      "p": "MLB-691385",
+      "to": 4
+     },
+     {
+      "f": 0,
+      "p": "MLB-607439",
+      "to": 2
+     }
+    ],
+    "bat": "MLB-607439",
+    "dir": "CF"
+   },
+   {
+    "k": "X",
+    "t": "p"
+   },
+   {
+    "r": "GO",
+    "t": "pa",
+    "fs": "6-3",
+    "mv": [
+     {
+      "f": 2,
+      "p": "MLB-607439",
+      "to": 2
+     },
+     {
+      "f": 0,
+      "p": "MLB-541650",
+      "to": 0
+     }
+    ],
+    "bat": "MLB-541650"
+   }
+  ],
+  "status": "live",
+  "lineups": {
+   "away": [
+    {
+     "p": "MLB-607439",
+     "pos": "CF"
+    },
+    {
+     "p": "MLB-541650",
+     "pos": "1B"
+    },
+    {
+     "p": "MLB-694224",
+     "pos": "LF"
+    },
+    {
+     "p": "MLB-515768",
+     "pos": "DH"
+    },
+    {
+     "p": "MLB-665987",
+     "pos": "3B"
+    },
+    {
+     "p": "MLB-685332",
+     "pos": "2B"
+    },
+    {
+     "p": "MLB-672596",
+     "pos": "RF"
+    },
+    {
+     "p": "MLB-691385",
+     "pos": "C"
+    },
+    {
+     "p": "PMVE827Z04YX",
+     "pos": "SS"
+    }
+   ],
+   "home": [
+    {
+     "p": "MLB-542364",
+     "pos": "CF"
+    },
+    {
+     "p": "MLB-682668",
+     "pos": "SS"
+    },
+    {
+     "p": "MLB-545121",
+     "pos": "2B"
+    },
+    {
+     "p": "MLB-682818",
+     "pos": "LF"
+    },
+    {
+     "p": "MLB-677592",
+     "pos": "RF"
+    },
+    {
+     "p": "MLB-606281",
+     "pos": "DH"
+    },
+    {
+     "p": "MLB-542208",
+     "pos": "C"
+    },
+    {
+     "p": "MLB-592660",
+     "pos": "1B"
+    },
+    {
+     "p": "MLB-665846",
+     "pos": "3B"
+    }
+   ]
+  },
+  "stadium": "Estadio Antonio Herrera Gutiérrez, Barquisimeto",
+  "pitchers": {
+   "away": "MLB-673648",
+   "home": "MLB-666721"
+  },
+  "updatedAt": 1793922450855
+ }
+}
