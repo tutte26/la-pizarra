@@ -63,6 +63,7 @@ try {
         g.postponed = true;
         L.cambios.push(`reiniciado: ${row.data.events.length} jugadas guardadas en el respaldo; nueva fecha ${g.date} ${g.time}`);
       }
+      if (C.campos) { Object.entries(C.campos).forEach(([k, v]) => { if (v === null) delete g[k]; else g[k] = v; }); L.cambios.push('campos: ' + JSON.stringify(C.campos)); }
       if (C.trimAudit) { // el registro guardaba cada jugada (ya están en «Jugadas»): se dejan solo las acciones del anotador
         const keep = /^(Preparó|Finalizó|Reabrió|Deshizo|Eliminó|Corrigió|Cambió|Editó|Alineaci|Corregido|Hora de inicio|Árbitros|Lineup|Jugadas puestas|Reinici|Pospuest|Suspend)/;
         const before = (g.audit || []).length; g.audit = (g.audit || []).filter(a => keep.test(a.text || ''));

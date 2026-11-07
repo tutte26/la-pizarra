@@ -1,11 +1,18 @@
 [
  {
   "juego": "LVBP2627-22",
-  "texto": "Pospuesto por lluvia en el 3er inning (5 nov): se jugará de nuevo desde el inicio el 3 de diciembre (doble juego). Las 99 jugadas anotadas quedaron en el respaldo.",
+  "texto": "Doble juego del 3 de diciembre: a 7 innings.",
   "verificar": false,
-  "reset": {
-   "date": "2026-12-03",
-   "time": "17:00"
+  "campos": {
+   "innings": 7
+  }
+ },
+ {
+  "juego": "LVBP2627-39",
+  "texto": "Doble juego del 3 de diciembre: a 7 innings.",
+  "verificar": false,
+  "campos": {
+   "innings": 7
   }
  }
 ]
