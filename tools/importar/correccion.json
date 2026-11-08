@@ -1,18 +1,1 @@
-[
- {
-  "juego": "LVBP2627-22",
-  "texto": "Doble juego del 3 de diciembre: a 7 innings.",
-  "verificar": false,
-  "campos": {
-   "innings": 7
-  }
- },
- {
-  "juego": "LVBP2627-39",
-  "texto": "Doble juego del 3 de diciembre: a 7 innings.",
-  "verificar": false,
-  "campos": {
-   "innings": 7
-  }
- }
-]
+[{"juego":"LVBP2627-23","texto":"Pospuesto por lluvia el 7 nov sin comenzar: queda por jugar hasta que se reprograme.","verificar":false,"reset":{}}]
