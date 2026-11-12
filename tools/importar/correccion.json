@@ -1,1 +1,26 @@
-[{"juego":"LVBP2627-23","texto":"Pospuesto por lluvia el 7 nov sin comenzar: queda por jugar hasta que se reprograme.","verificar":false,"reset":{}}]
+[
+ {
+  "juego": "LVBP2627-24",
+  "texto": "Corregido con MLB: en el 9° el catcher José Herrera dejó caer un foul (error). Hora y duración según MLB.",
+  "ops": [
+   {
+    "op": "insert",
+    "at": 386,
+    "expect": {
+     "k": "S",
+     "t": "p"
+    },
+    "value": {
+     "t": "rn",
+     "k": "EF",
+     "ef": [
+      2
+     ],
+     "mv": []
+    }
+   }
+  ],
+  "tiempos": true,
+  "umps": true
+ }
+]
