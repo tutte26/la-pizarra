@@ -347,7 +347,9 @@
       const outsBefore = s.outs;
       const batterRunner = { p: bat, resp: chargeTo, earned: !(R0.reachErr || R0.reachUnearned) };
       // la interferencia del catcher también es una oportunidad de out perdida para las carreras limpias (es error, Regla 9.12 c)
-      if (R0.reachErr || R0.intf) { s.missed++; if (pit) s.pitMissed[pit] = (s.pitMissed[pit] || 0) + 1; }
+      // también: una jugada de selección (u otra jugada de out) con error en la que no se sacó ningún out — el error evitó el out
+      const errPreventedOut = !R0.reachErr && !R0.intf && R0.g !== 'hit' && R0.g !== 'walk' && (ev.ef || []).length > 0 && !(ev.mv || []).some(m => m.to === 0);
+      if (R0.reachErr || R0.intf || errPreventedOut) { s.missed++; if (pit) s.pitMissed[pit] = (s.pitMissed[pit] || 0) + 1; }
       // estadísticas del bateador
       bs.PA++;
       if (R0.ab) bs.AB++;
