@@ -1,26 +1,121 @@
 [
  {
-  "juego": "LVBP2627-24",
-  "texto": "Corregido con MLB: en el 9° el catcher José Herrera dejó caer un foul (error). Hora y duración según MLB.",
+  "juego": "LVBP2627-26",
+  "texto": "Corregido con MLB: en el 3° la carrera de Oswaldo Cabrera no es limpia (llegó a 2B por el error del SS); en el 4° la carrera de José Fernández sí es limpia (anotó con el sencillo de Herlis Rodríguez; el error del P solo hizo avanzar a Valera). Duración según MLB.",
   "ops": [
    {
-    "op": "insert",
-    "at": 386,
+    "op": "set",
+    "at": 106,
     "expect": {
-     "k": "S",
-     "t": "p"
+     "r": "1B",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 1,
+       "p": "MLB-594021",
+       "to": 2
+      },
+      {
+       "f": 2,
+       "p": "MLB-665828",
+       "to": 4
+      },
+      {
+       "f": 3,
+       "p": "MLB-491676",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "MLB-676733",
+       "to": 1
+      }
+     ],
+     "bat": "MLB-676733",
+     "dir": "RF"
     },
     "value": {
+     "r": "1B",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 1,
+       "p": "MLB-594021",
+       "to": 2
+      },
+      {
+       "f": 2,
+       "p": "MLB-665828",
+       "to": 4,
+       "e": true
+      },
+      {
+       "f": 3,
+       "p": "MLB-491676",
+       "to": 4
+      },
+      {
+       "f": 0,
+       "p": "MLB-676733",
+       "to": 1
+      }
+     ],
+     "bat": "MLB-676733",
+     "dir": "RF",
+     "rbi": 2
+    }
+   },
+   {
+    "op": "set",
+    "at": 194,
+    "expect": {
+     "k": "E",
      "t": "rn",
-     "k": "EF",
      "ef": [
-      2
+      1
      ],
      "mv": [
       {
+       "e": true,
+       "f": 3,
+       "p": "MLB-699912",
+       "to": 4
+      },
+      {
+       "e": true,
        "f": 2,
-       "p": "MLB-685332",
-       "to": 2
+       "p": "MLB-665987",
+       "to": 3
+      },
+      {
+       "f": 1,
+       "p": "MLB-607439",
+       "to": 1
+      }
+     ]
+    },
+    "value": {
+     "k": "E",
+     "t": "rn",
+     "ef": [
+      1
+     ],
+     "mv": [
+      {
+       "f": 3,
+       "p": "MLB-699912",
+       "to": 4
+      },
+      {
+       "e": true,
+       "f": 2,
+       "p": "MLB-665987",
+       "to": 3
+      },
+      {
+       "f": 1,
+       "p": "MLB-607439",
+       "to": 1
       }
      ]
     }
