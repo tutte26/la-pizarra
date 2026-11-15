@@ -8,23 +8,15 @@ jobs:
   explorar:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar todos los juegos terminados de la temporada (para pruebas del motor)
-        run: |
-          mkdir out && cd out
-          curl -sS "https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=135&startDate=2026-10-01&endDate=2026-11-14" -o sched.json
-          python3 -c "
-          import json
-          d=json.load(open('sched.json'))
-          print('\n'.join(str(g['gamePk']) for x in d['dates'] for g in x['games'] if g['status']['detailedState'] in ('Final','Completed Early','Game Over')))" > pks.txt
-          wc -l pks.txt
-          while read pk; do curl -sS "https://statsapi.mlb.com/api/v1.1/game/$pk/feed/live" | gzip > $pk.json.gz; done < pks.txt
-          curl -sS "https://vfehrccqfpzsaxyedwbq.supabase.co/rest/v1/players?select=id,team_id,data" -H "apikey: sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0" | gzip > players.json.gz
-          curl -sS "https://vfehrccqfpzsaxyedwbq.supabase.co/rest/v1/champs?select=id,data&id=eq.LVBP2627" -H "apikey: sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0" | gzip > champ.json.gz
-          du -sh .
-      - name: Guardar en la rama regresion
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Descargar juegos de Caribes y de MLB
+        run: node tools/importar/comparar.mjs && ls -la out
+      - name: Guardar en la rama scraper-out
         run: |
           cd out
-          git init -q -b regresion
+          git init -q -b scraper-out
           git config user.name "explorador"; git config user.email "explorador@users.noreply.github.com"
-          git add -A && git commit -qm "regresion $(date -u +%FT%TZ)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" regresion
+          git add -A && git commit -qm "caribes $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" scraper-out
