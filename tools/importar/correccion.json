@@ -1,1 +1,140 @@
-[{"juego":"LVBP2627-27","texto":"Hora de inicio y duración según MLB.","tiempos":true,"umps":true}]
+[
+ {
+  "juego": "LVBP2627-28",
+  "texto": "Corregido con MLB: en el 8° Yohendrick Piñango falló con elevado al 2B (no ponche) y Yojhan Quevedo entró de emergente por Carlos Pérez y se ponchó; Diego Castillo entró a 3B por Yonny Hernández en el bajo del 8° y fue quien bateó en el 9°. Hora y duración según MLB.",
+  "ops": [
+   {
+    "op": "set",
+    "at": 377,
+    "expect": {
+     "r": "GO",
+     "t": "pa",
+     "fs": "6-3",
+     "mv": [
+      {
+       "f": 0,
+       "p": "MLB-660634",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-660634"
+    },
+    "value": {
+     "r": "GO",
+     "t": "pa",
+     "fs": "6-3",
+     "mv": [
+      {
+       "f": 0,
+       "p": "MLB-660636",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-660636"
+    }
+   },
+   {
+    "op": "insert",
+    "at": 352,
+    "expect": {
+     "k": "B",
+     "t": "p"
+    },
+    "value": {
+     "k": "def",
+     "t": "sub",
+     "team": "away",
+     "slot": 7,
+     "p": "MLB-660636",
+     "pos": "3B"
+    }
+   },
+   {
+    "op": "set",
+    "at": 346,
+    "expect": {
+     "r": "K",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 0,
+       "p": "MLB-542208",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-542208"
+    },
+    "value": {
+     "r": "K",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 0,
+       "p": "MLB-605101",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-605101"
+    }
+   },
+   {
+    "op": "insert",
+    "at": 342,
+    "expect": {
+     "k": "S",
+     "t": "p"
+    },
+    "value": {
+     "k": "bat",
+     "t": "sub",
+     "team": "away",
+     "slot": 3,
+     "p": "MLB-605101"
+    }
+   },
+   {
+    "op": "set",
+    "at": 341,
+    "expect": {
+     "r": "K",
+     "t": "pa",
+     "mv": [
+      {
+       "f": 0,
+       "p": "MLB-682818",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-682818"
+    },
+    "value": {
+     "r": "FO",
+     "t": "pa",
+     "fs": "4",
+     "mv": [
+      {
+       "f": 0,
+       "p": "MLB-682818",
+       "to": 0
+      }
+     ],
+     "bat": "MLB-682818"
+    }
+   },
+   {
+    "op": "set",
+    "at": 340,
+    "expect": {
+     "k": "S",
+     "t": "p"
+    },
+    "value": {
+     "k": "X",
+     "t": "p"
+    }
+   }
+  ],
+  "tiempos": true,
+  "umps": true
+ }
+]
