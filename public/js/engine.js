@@ -268,6 +268,7 @@
     const pit = s.pitcher[dteam];
     const tag = { inning: s.inning, half: s.half, ev: s._i };
     if (ev.t === 'note') { s.log.push({ ...tag, info: true, text: ev.text }); return; }
+    if (ev.t !== 'tie' && ev.t !== 'sub') s.tieFresh = false; // ya se lanzó o se jugó en el inning
     if (ev.t === 'p') {
       if (pit) { const ps = P(s, pit); ps.NP++; if (ev.k === 'S' || ev.k === 'C' || ev.k === 'F' || ev.k === 'X') ps.STR++; }
       s.seq.push(ev.k);
@@ -277,7 +278,8 @@
       return;
     }
     if (ev.t === 'tie') { // corredores colocados en extra innings (Regla 7.01 b)
-      ev.bases.forEach((p, i) => { if (p) { s.bases[i] = { p, resp: s.pitcher[dteam] || null, earned: false }; s.tieRunners[team]++; } }); // la carrera se le carga al lanzador, sucia (Regla 7.01 b)
+      ev.bases.forEach((p, i) => { if (p) { s.bases[i] = { p, resp: s.pitcher[dteam] || null, earned: false, tie: true }; s.tieRunners[team]++; } }); // la carrera se le carga al lanzador, sucia (Regla 7.01 b)
+      s.tieFresh = true;
       s.log.push({ ...tag, info: true, text: 'Regla de extra innings: ' + ev.bases.map((p, i) => p ? names(p) + ' en ' + BASE[i + 1] : null).filter(Boolean).join(', ') + '.' });
       return;
     }
@@ -290,6 +292,8 @@
         s.pitcher[tm] = ev.p; addPitcher(s, tm, ev.p); P(s, ev.p).G = 1;
         s.entry[ev.p] = { lead, onBase: tm === defense(s) ? s.bases.filter(Boolean).length : 0, outs: s.outs };
         s.pitMissed[ev.p] = 0;
+        // relevo al empezar un extra inning, antes del primer lanzamiento: el corredor de la regla es del lanzador nuevo
+        if (s.tieFresh && tm === defense(s)) { s.bases.forEach(r => { if (r && r.tie) r.resp = ev.p; }); s.entry[ev.p].onBase = 0; }
         // si el lanzador entra a la alineación (sin bateador asignado), toma el turno del anterior
         const sl = s.lineup[tm].find(x => x.pos === 'P'); if (sl) { sl.p = ev.p; }
         s.log.push({ ...tag, info: true, text: 'Cambio de lanzador: entra ' + names(ev.p) + '.' });
