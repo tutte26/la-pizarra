@@ -1,0 +1,16 @@
+{
+ "start": "2026-11-18T19:48:37.249Z",
+ "juegos": [
+  {
+   "juego": "LVBP2627-30",
+   "ok": true,
+   "cambios": [],
+   "verify": {
+    "ok": true,
+    "diffs": [],
+    "soft": []
+   }
+  }
+ ],
+ "errors": []
+}
