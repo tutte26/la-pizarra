@@ -1,1 +1,49 @@
-[{"juego":"LVBP2627-22","texto":"Se quitó de «en vivo»: se había empezado por error (se juega el 3 de diciembre).","verificar":false,"reset":{}}]
+[
+ {
+  "juego": "LVBP2627-30",
+  "texto": "Cambios corregidos: Romer Cuadrado entró en el turno de Hernán Pérez y José Sánchez en el de Herlis Rodríguez (las posiciones quedan igual).",
+  "verificar": false,
+  "ops": [
+   {
+    "op": "set",
+    "at": 281,
+    "expect": {
+     "k": "def",
+     "p": "MLB-660630",
+     "t": "sub",
+     "pos": "RF",
+     "slot": 4,
+     "team": "away"
+    },
+    "value": {
+     "k": "def",
+     "p": "MLB-660630",
+     "t": "sub",
+     "pos": "RF",
+     "slot": 1,
+     "team": "away"
+    }
+   },
+   {
+    "op": "set",
+    "at": 282,
+    "expect": {
+     "k": "def",
+     "p": "PMVE827Z04YX",
+     "t": "sub",
+     "pos": "1B",
+     "slot": 1,
+     "team": "away"
+    },
+    "value": {
+     "k": "def",
+     "p": "PMVE827Z04YX",
+     "t": "sub",
+     "pos": "1B",
+     "slot": 4,
+     "team": "away"
+    }
+   }
+  ]
+ }
+]
