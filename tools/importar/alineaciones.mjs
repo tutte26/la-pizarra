@@ -108,7 +108,7 @@ async function upsert(table, rows) {
       if (state === 'Final') { note('MLB ya terminó el juego: termino.'); break; }
     } catch (e) { note('error: ' + e.message); }
     saveLog();
-    if (Date.now() > UNTIL) { note('Se acabó el tiempo de espera.'); break; }
+    if (Date.now() > UNTIL) { note('Se acabó el tiempo de esta corrida: sigo en una nueva.'); fs.mkdirSync('registro', { recursive: true }); fs.writeFileSync('registro/relanzar', GAME_ID); break; }
     await sleep(EVERY);
   }
   log.end = new Date().toISOString(); saveLog(); process.exit(0);

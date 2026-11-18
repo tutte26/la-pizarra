@@ -5,6 +5,7 @@ on:
       juego: { description: 'Id del juego en La Pizarra (p. ej. LVBP2627-9)', required: true }
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: alineaciones
   cancel-in-progress: true
@@ -30,4 +31,7 @@ jobs:
           }
           node tools/importar/alineaciones.mjs & PID=$!
           while kill -0 $PID 2>/dev/null; do sleep 60; push_log; done
-          wait $PID; RC=$?; push_log; exit $RC
+          wait $PID; RC=$?; push_log
+          # GitHub corta cada corrida a las 6 horas: si se acabó el tiempo y el juego no ha empezado, se lanza otra
+          if [ -f registro/relanzar ]; then GH_TOKEN=${{ github.token }} gh workflow run alineaciones.yml --repo ${{ github.repository }} --ref main -f juego="$JUEGO" || true; fi
+          exit $RC
