@@ -232,7 +232,8 @@
       <section class="card stack"><div class="eyebrow">Datos del juego</div><div class="grid tech-form"><div class="field-row"><label for="gi-date">Fecha</label><input class="input" id="gi-date" type="date" data-info="date" value="${esc(stp.info.date)}"></div><div class="field-row"><label for="gi-time">Hora</label><input class="input" id="gi-time" type="time" data-info="time" value="${esc(stp.info.time)}"></div><div class="field-row"><label for="gi-st">Estadio</label><input class="input" id="gi-st" data-info="stadium" value="${esc(stp.info.stadium)}"></div></div><div><button class="btn sm" data-sc="saveinfo">Guardar fecha, hora y estadio</button></div></section>
       <section class="card stack"><div class="eyebrow">Datos técnicos</div><div class="grid tech-form">${inp('start', 'Hora de inicio', 'time')}${inp('ppal', 'Árbitro principal')}${inp('b1', 'Árbitro de 1B')}${inp('b2', 'Árbitro de 2B')}${inp('b3', 'Árbitro de 3B')}${inp('oficial', 'Anotador oficial')}${inp('auxiliar', 'Anotador auxiliar')}</div></section>
       ${probs.length ? `<div class="proof bad">! <span>${probs.map(esc).join('<br>')}</span></div>` : '<div class="proof">✓ <span>Los dos lineups están completos.</span></div>'}
-      <div class="row" style="justify-content:flex-end"><a class="btn" href="#/anotador">Cancelar</a><button class="btn primary" data-sc="start" ${probs.length ? 'disabled' : ''}>Empezar el juego</button></div>`;
+      ${g.lineupsConfirmedAt ? '<div class="proof">✓ <span>Alineaciones guardadas. La importación automática de este juego está detenida.</span></div>' : ''}
+      <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><a class="btn" href="#/anotador">Cancelar</a><button class="btn" data-sc="save-lineups" ${probs.length ? 'disabled' : ''}>${g.lineupsConfirmedAt ? 'Actualizar alineaciones guardadas' : 'Guardar alineaciones'}</button><button class="btn primary" data-sc="start" ${probs.length ? 'disabled' : ''}>Empezar el juego</button></div>`;
   }
 
   // ---------- Consola de anotación ----------
@@ -646,6 +647,20 @@
       case 'reset': if (!sc.resetArmed) { sc.resetArmed = true; rerender(); setTimeout(() => { sc.resetArmed = false; }, 6000); return; } Promise.resolve(S.resetDemo()).then(() => { location.hash = '#/anotador'; location.reload(); }); return;
       case 'addslot': { const stp = setupState(g); const side = t.dataset.side; const used = new Set(stp.lineups[side].map(x => x.p).concat([stp.pitchers[side]])); const free = S.team(g[side]).players.find(p => !used.has(p)); if (!free) { toast('No quedan peloteros en el roster.'); return; } stp.lineups[side].push({ p: free, pos: S.player(free).pos === 'P' ? 'BA' : S.player(free).pos }); rerender(); return; }
       case 'rmslot': { const stp = setupState(g); stp.lineups[t.dataset.side].pop(); rerender(); return; }
+      case 'save-lineups': {
+        const stp = setupState(g), m = stp.meta;
+        const probs = lineupProblems(g, 'away', stp).concat(lineupProblems(g, 'home', stp));
+        if (probs.length) { toast('Corrige los problemas de las alineaciones antes de guardarlas.'); rerender(); return; }
+        const ng = { ...g, date: stp.info.date || g.date, time: stp.info.time || g.time, stadium: stp.info.stadium || g.stadium,
+          lineups: { away: stp.lineups.away.map(x => ({ ...x })), home: stp.lineups.home.map(x => ({ ...x })) },
+          pitchers: { ...stp.pitchers },
+          meta: { ...(g.meta || {}), start: m.start, end: null, duration: null, umps: { ppal: m.ppal, b1: m.b1, b2: m.b2, b3: m.b3 }, scorers: { oficial: m.oficial, auxiliar: m.auxiliar } },
+          lineupsConfirmed: true, lineupsConfirmedAt: new Date().toISOString() };
+        if (!save(ng, 'Guardó las alineaciones sin iniciar el juego.')) return;
+        delete sc.setup[g.id];
+        toast('Alineaciones guardadas. La importación automática de este juego se detuvo.');
+        rerender(); return;
+      }
       case 'start': {
         const stp = setupState(g); const m = stp.meta;
         const ng = { ...g, date: stp.info.date || g.date, time: stp.info.time || g.time, stadium: stp.info.stadium || g.stadium, lineups: { away: stp.lineups.away.map(x => ({ ...x })), home: stp.lineups.home.map(x => ({ ...x })) }, pitchers: { ...stp.pitchers }, status: 'live', events: [{ t: 'note', text: 'Inicio del juego: ' + U().fmtTime(m.start) + '.' }],
