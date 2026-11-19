@@ -1,6 +1,6 @@
 // La Pizarra — espera a que MLB publique las alineaciones de un juego y las carga en «Preparar» (sin empezar el juego).
 // Revisa cada CADA segundos (30). Si MLB cambia la alineación antes del juego, la vuelve a cargar.
-// Se detiene cuando hay jugadas anotadas en La Pizarra, cuando MLB lo marca en curso, o a las HORAS (6).
+// Se detiene cuando el anotador guarda/confirmar las alineaciones en La Pizarra, cuando hay jugadas anotadas o al finalizar MLB.
 // Uso (GitHub Actions, como Importador): JUEGO=LVBP2627-9 node tools/importar/alineaciones.mjs
 import fs from 'fs';
 
@@ -50,6 +50,7 @@ async function upsert(table, rows) {
       const row = (await select('games', `select=id,data&id=eq.${GAME_ID}`))[0];
       if (!row) throw new Error('No existe el juego ' + GAME_ID);
       const g = row.data;
+      if (g.lineupsConfirmed || g.lineupsConfirmedAt) { note('El anotador ya guardó las alineaciones en La Pizarra: termino la comprobación.'); break; }
       if (started(g)) { note('Ya hay jugadas anotadas en La Pizarra: no toco nada más.'); break; }
       if (!g.mlbPk) throw new Error('El juego no tiene mlbPk');
       const r = await fetch(`${MLB}/api/v1.1/game/${g.mlbPk}/feed/live`, { headers: { 'User-Agent': 'LaPizarra/1.0' } });
@@ -95,6 +96,7 @@ async function upsert(table, rows) {
         ng.updatedAt = Date.now();
         // justo antes de guardar, confirmar que el anotador no empezó el juego
         const again = (await select('games', `select=data&id=eq.${GAME_ID}`))[0].data;
+        if (again.lineupsConfirmed || again.lineupsConfirmedAt) { note('El anotador ya guardó las alineaciones en La Pizarra: no escribo cambios.'); break; }
         if (started(again)) { note('Ya hay jugadas anotadas en La Pizarra: no toco nada más.'); break; }
         if (newPlayers.length) await upsert('players', newPlayers.map(p => ({ id: p.id, team_id: p.team, data: p })));
         if (newPlayers.length) cachePl = null;
