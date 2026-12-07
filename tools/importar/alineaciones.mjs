@@ -4,8 +4,8 @@
 // Uso (GitHub Actions, como Importador): JUEGO=LVBP2627-9 node tools/importar/alineaciones.mjs
 import fs from 'fs';
 
-const SUPA = 'https://vfehrccqfpzsaxyedwbq.supabase.co';
-const KEY = 'sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0'; // clave PÚBLICA
+const SUPA = 'https://pryvbtddyewtcilkembg.supabase.co';
+const KEY = 'sb_publishable_pD6J_KJUqrYZVjVBmCLrUg_eIH5pmiI'; // clave PÚBLICA
 const EMAIL = process.env.LP_IMPORT_EMAIL || 'importador@lapizarra.invalid';
 const GAME_ID = process.env.JUEGO, EVERY = +(process.env.CADA || 30) * 1000, UNTIL = Date.now() + +(process.env.HORAS || 6) * 3600e3;
 const MLB = 'https://statsapi.mlb.com';

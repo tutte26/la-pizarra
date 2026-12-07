@@ -6,8 +6,8 @@ import fs from 'fs';
 import path from 'path';
 import { convert, complete, verify, E } from './convertir.mjs';
 
-const SUPA = 'https://vfehrccqfpzsaxyedwbq.supabase.co';
-const KEY = 'sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0'; // clave PÚBLICA
+const SUPA = 'https://pryvbtddyewtcilkembg.supabase.co';
+const KEY = 'sb_publishable_pD6J_KJUqrYZVjVBmCLrUg_eIH5pmiI'; // clave PÚBLICA
 const EMAIL = process.env.LP_IMPORT_EMAIL || 'importador@lapizarra.invalid';
 const GAME_ID = process.env.JUEGO, EVERY = +(process.env.CADA || 30) * 1000, UNTIL = Date.now() + +(process.env.HORAS || 5) * 3600e3;
 const FIX = process.env.FIXTURES || '', DRY = !!process.env.DRY_RUN || !!FIX;

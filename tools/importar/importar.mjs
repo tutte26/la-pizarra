@@ -13,8 +13,8 @@ import fs from 'fs';
 import path from 'path';
 import { convert, complete, verify, E } from './convertir.mjs';
 
-const SUPA = 'https://vfehrccqfpzsaxyedwbq.supabase.co';
-const KEY = 'sb_publishable_xqx0Ibgqa2ozjMwrOqF9zg_Q5JpTGT0'; // clave PÚBLICA (la misma de la página)
+const SUPA = 'https://pryvbtddyewtcilkembg.supabase.co';
+const KEY = 'sb_publishable_pD6J_KJUqrYZVjVBmCLrUg_eIH5pmiI'; // clave PÚBLICA (la misma de la página)
 const EMAIL = process.env.LP_IMPORT_EMAIL || 'importador@lapizarra.invalid';
 const CHAMP = 'LVBP2627', CAT = 'pro', SEASON = 2026, LEAGUE = 135, SPORT = 17;
 const DRY = !!process.env.DRY_RUN, FIX = process.env.FIXTURES || '';
