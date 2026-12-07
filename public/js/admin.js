@@ -265,7 +265,7 @@
       case 'team-del': if (!arm('team')) return; S.deleteTeam(ad.teamEdit.id); ad.teamEdit = null; rerender(); toast('Equipo eliminado.'); return;
       case 'pe-edit': ad.playerEdit = { ...S.player(v) }; rerender(); return;
       case 'pe-cancel': ad.playerEdit = null; rerender(); return;
-      case 'pe-save': { const p = ad.playerEdit; const name = val('peName'); if (name.length < 3) { toast('Escribe el nombre.'); return; } S.savePlayer({ ...p, num: val('peNum'), name, pos: val('pePos'), bats: val('peBats'), throws: val('peThrows'), inactive: !checked('peActive') || undefined }); ad.playerEdit = null; rerender(); toast('Pelotero guardado.'); return; }
+      case 'pe-save': { const p = ad.playerEdit; const name = val('peName'); if (name.length < 3) { toast('Escribe el nombre.'); return; } S.savePlayer({ ...p, num: val('peNum'), name, pos: val('pePos'), bats: val('peBats'), throws: val('peThrows'), inactive: !checked('peActive') || undefined, autoBaja: !checked('peActive') === !!p.inactive ? p.autoBaja : undefined }); ad.playerEdit = null; rerender(); toast('Pelotero guardado.'); return; }
       case 'roster-add': {
         const parse = window.LP.scorer && window.LP.scorer.parseRoster; if (!parse) return;
         const { players, bad } = parse(ad.paste);

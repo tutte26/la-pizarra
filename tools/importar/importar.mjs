@@ -31,7 +31,7 @@ const STADIUM = {
 const POS = { P: 'P', TWP: 'P', C: 'C', '1B': '1B', '2B': '2B', '3B': '3B', SS: 'SS', LF: 'LF', CF: 'CF', RF: 'RF', OF: 'OF', IF: 'IF', DH: 'UT', UT: 'UT' };
 const HAND = { R: 'D', L: 'Z', S: 'A', B: 'A' };
 
-const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, results: { imported: [], failed: [], pending: 0 }, pitchCounts: { fixed: [], same: 0, skipped: [] }, errors: [] };
+const log = { start: new Date().toISOString(), dry: DRY, players: { added: [], updated: 0, stats: 0, activated: [], deactivated: [], keptManual: [] }, games: { added: 0, linked: 0, moved: [], skipped: 0 }, results: { imported: [], failed: [], pending: 0 }, pitchCounts: { fixed: [], same: 0, skipped: [] }, errors: [] };
 const CARIBES = `${CHAMP}-${CAT}-ANZ`;
 const IMPORT_VER = 2; // al mejorar el convertidor se sube: los juegos importados con una versión anterior se vuelven a convertir // los juegos de Caribes los anota el dueño jugada por jugada
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -119,13 +119,15 @@ async function syncRosters(players, todayState) {
       if (per.batSide && HAND[per.batSide.code]) p.bats = HAND[per.batSide.code];
       if (per.pitchHand && HAND[per.pitchHand.code]) p.throws = HAND[per.pitchHand.code];
       if (!p.pos || ['UT', 'IF', 'OF'].includes(p.pos) || (pos === 'P') !== (p.pos === 'P')) p.pos = pos;
-      if (p.inactive) { delete p.inactive; log.players.activated.push(`${abbr} ${p.name}`); }
+      // Solo se reactiva a quien el Importador dio de baja; una baja puesta a mano en La Pizarra se respeta
+      if (p.inactive && p.autoBaja) { delete p.inactive; delete p.autoBaja; log.players.activated.push(`${abbr} ${p.name}`); }
+      else if (p.inactive) log.players.keptManual.push(`${abbr} ${p.name}`);
       if (!keepStats || !p.ext) p.ext = ext;
       if (JSON.stringify(p) !== before) { changed.set(p.id, p); log.players.updated++; }
       if (ext.bat || ext.pit) log.players.stats++;
     }
     // Quien ya fue sincronizado y salió del roster activo queda «de baja» (sus estadísticas se conservan)
-    ours.filter(p => p.mlb && !seen.has(p.id) && !p.inactive).forEach(p => { p.inactive = true; changed.set(p.id, p); log.players.deactivated.push(`${abbr} ${p.name}`); });
+    ours.filter(p => p.mlb && !seen.has(p.id) && !p.inactive).forEach(p => { p.inactive = true; p.autoBaja = true; changed.set(p.id, p); log.players.deactivated.push(`${abbr} ${p.name}`); });
   }
   return [...changed.values()];
 }
