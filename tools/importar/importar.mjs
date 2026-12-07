@@ -82,7 +82,8 @@ async function upsert(table, rows) {
 
 // ---------- 1 y 2: rosters y estadísticas de temporada ----------
 function statsOf(person, asOf) {
-  const g = {}; (person.stats || []).forEach(s => { if (s.splits && s.splits[0]) g[s.group.displayName] = s.splits[0].stat; });
+  // Un pelotero que pasó por dos equipos trae un bloque por equipo y uno con el total (sin equipo): se usa el total
+  const g = {}; (person.stats || []).forEach(s => { const sp = s.splits && (s.splits.find(x => !x.team) || s.splits[0]); if (sp) g[s.group.displayName] = sp.stat; });
   const h = g.hitting, p = g.pitching, ext = { mlb: person.id, asOf };
   if (h) ext.bat = { G: h.gamesPlayed || 0, AB: h.atBats || 0, H: h.hits || 0, '2B': h.doubles || 0, '3B': h.triples || 0, HR: h.homeRuns || 0, RBI: h.rbi || 0, R: h.runs || 0, BB: h.baseOnBalls || 0, SO: h.strikeOuts || 0, SB: h.stolenBases || 0, AVE: h.avg || '.000' };
   if (p) ext.pit = { G: p.gamesPitched || 0, GS: p.gamesStarted || 0, OUTS: p.outs || 0, ER: p.earnedRuns || 0, R: p.runs || 0, H: p.hits || 0, BB: p.baseOnBalls || 0, SO: p.strikeOuts || 0, W: p.wins || 0, L: p.losses || 0, SV: p.saves || 0, IP: p.inningsPitched || '0.0', ERA: p.era || '0.00' };
