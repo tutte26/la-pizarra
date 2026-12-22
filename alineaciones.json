@@ -1,0 +1,52 @@
+{
+ "start": "2026-12-22T21:42:32.581Z",
+ "game": "LVBP2627-55",
+ "checks": 172,
+ "writes": 1,
+ "history": [
+  "17:42:35 Guardé las dos alineaciones",
+  "19:09:06 Ya hay jugadas anotadas en La Pizarra: no toco nada más."
+ ],
+ "errors": [],
+ "last": {
+  "got": [
+   "away",
+   "home"
+  ],
+  "lineups": {
+   "away": [
+    "Diego Velasquez 2B",
+    "Hernán Pérez 3B",
+    "Gabriel Gonzalez LF",
+    "Omar Alfonzo DH",
+    "Balbino Fuenmayor 1B",
+    "Diego Infante RF",
+    "Herlis Rodriguez CF",
+    "Wilmer Perez C",
+    "Antonio Pinero SS"
+   ],
+   "home": [
+    "Lorenzo Cedrola CF",
+    "Ramón Flores RF",
+    "David Rodríguez 1B",
+    "Ezequiel Tovar SS",
+    "Aldrem Corredor DH",
+    "Leobaldo Piña 3B",
+    "Leobaldo Cabrera LF",
+    "René Pinto C",
+    "Keyber Rodriguez 2B"
+   ]
+  },
+  "pitchers": {
+   "away": "Angel Cuenca",
+   "home": "Bo Takahashi"
+  },
+  "umps": {
+   "ppal": "Robert Moreno",
+   "b1": "Gabriel Alfonzo",
+   "b2": "Yosman Mendez",
+   "b3": "Jonathan Parra"
+  }
+ },
+ "end": "2026-12-22T23:09:06.276Z"
+}
