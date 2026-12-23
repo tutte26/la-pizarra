@@ -1,0 +1,26 @@
+{
+ "start": "2026-12-23T03:31:09.871Z",
+ "game": "LVBP2627-55",
+ "writes": 1,
+ "last": {
+  "where": "Top 9",
+  "score": {
+   "away": 2,
+   "home": 3
+  },
+  "outs": 0,
+  "events": 346,
+  "status": "final"
+ },
+ "history": [
+  "03:31:12 Top 9: guardado 2-3, 346 eventos",
+  "03:31:12 juego terminado, cuadra con el box score de MLB"
+ ],
+ "errors": [],
+ "verify": {
+  "ok": true,
+  "diffs": [],
+  "soft": []
+ },
+ "end": "2026-12-23T03:31:12.553Z"
+}
