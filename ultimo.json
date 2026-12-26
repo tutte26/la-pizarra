@@ -1,0 +1,51 @@
+{
+ "start": "2026-12-26T12:35:21.378Z",
+ "dry": false,
+ "players": {
+  "added": [],
+  "updated": 451,
+  "stats": 427,
+  "activated": [],
+  "deactivated": [],
+  "keptManual": [
+   "ANZ Alex Valdez",
+   "ANZ Bryan Caceres",
+   "ANZ Jacob Teter",
+   "ANZ Jose Astudillo",
+   "CAR Julio Rodriguez"
+  ]
+ },
+ "games": {
+  "added": 0,
+  "linked": 0,
+  "moved": [],
+  "skipped": 217
+ },
+ "results": {
+  "imported": [],
+  "failed": [],
+  "pending": 0
+ },
+ "pitchCounts": {
+  "fixed": [],
+  "same": 0,
+  "skipped": [
+   "22: el marcador no coincide con MLB (5-8 vs 2-4)",
+   "39: el marcador no coincide con MLB (2-4 vs 5-8)"
+  ]
+ },
+ "errors": [],
+ "before": {
+  "teams": 8,
+  "players": 532,
+  "games": 224
+ },
+ "after": {
+  "players": 532,
+  "games": 224,
+  "playersWritten": 451,
+  "gamesWritten": 1,
+  "resultsImported": 0
+ },
+ "end": "2026-12-26T12:35:29.744Z"
+}
