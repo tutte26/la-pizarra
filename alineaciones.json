@@ -1,0 +1,79 @@
+{
+ "start": "2026-12-27T20:31:07.025Z",
+ "game": "LVBP2627-23",
+ "checks": 287,
+ "writes": 1,
+ "history": [
+  "16:31:08 MLB todavía no publica las alineaciones",
+  "16:36:12 MLB todavía no publica las alineaciones",
+  "16:41:14 MLB todavía no publica las alineaciones",
+  "16:46:17 MLB todavía no publica las alineaciones",
+  "16:51:20 MLB todavía no publica las alineaciones",
+  "16:56:23 MLB todavía no publica las alineaciones",
+  "17:01:25 MLB todavía no publica las alineaciones",
+  "17:06:28 MLB todavía no publica las alineaciones",
+  "17:11:31 MLB todavía no publica las alineaciones",
+  "17:16:34 MLB todavía no publica las alineaciones",
+  "17:21:36 MLB todavía no publica las alineaciones",
+  "17:26:39 MLB todavía no publica las alineaciones",
+  "17:31:42 MLB todavía no publica las alineaciones",
+  "17:36:45 MLB todavía no publica las alineaciones",
+  "17:41:47 MLB todavía no publica las alineaciones",
+  "17:46:50 MLB todavía no publica las alineaciones",
+  "17:51:53 MLB todavía no publica las alineaciones",
+  "17:56:55 MLB todavía no publica las alineaciones",
+  "18:01:58 MLB todavía no publica las alineaciones",
+  "18:07:01 MLB todavía no publica las alineaciones",
+  "18:12:04 MLB todavía no publica las alineaciones",
+  "18:17:07 MLB todavía no publica las alineaciones",
+  "18:22:10 MLB todavía no publica las alineaciones",
+  "18:27:13 MLB todavía no publica las alineaciones",
+  "18:32:17 MLB todavía no publica las alineaciones",
+  "18:37:19 MLB todavía no publica las alineaciones",
+  "18:42:23 MLB todavía no publica las alineaciones",
+  "18:47:26 Guardé las dos alineaciones",
+  "18:55:32 Ya hay jugadas anotadas en La Pizarra: no toco nada más."
+ ],
+ "errors": [],
+ "last": {
+  "got": [
+   "away",
+   "home"
+  ],
+  "lineups": {
+   "away": [
+    "Kevin Vicuña LF",
+    "Kelvin Melean 2B",
+    "Pedro Martinez RF",
+    "Geovanny Planchart DH",
+    "Francisco Arcia C",
+    "Cesar Idrogo CF",
+    "Jeremy Rivas 3B",
+    "Jose Martinez SS",
+    "Carlos Linarez 1B"
+   ],
+   "home": [
+    "César Izturis Jr. 3B",
+    "Balbino Fuenmayor DH",
+    "Robert Perez Jr. LF",
+    "Diego Infante RF",
+    "Leonel Valera CF",
+    "Diego Velasquez 2B",
+    "Jesús Sucre C",
+    "Jose Sanchez 1B",
+    "Antonio Pinero SS"
+   ]
+  },
+  "pitchers": {
+   "away": "Alfonso Hernández",
+   "home": "Oswald Mori"
+  },
+  "umps": {
+   "ppal": "Yorman Jimenez",
+   "b1": "Dinners Rivera",
+   "b2": "Jean Cadenas",
+   "b3": "Robert Moreno"
+  }
+ },
+ "end": "2026-12-27T22:55:32.351Z"
+}
