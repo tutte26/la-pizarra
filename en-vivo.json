@@ -1,0 +1,26 @@
+{
+ "start": "2026-12-28T03:30:50.893Z",
+ "game": "LVBP2627-23",
+ "writes": 1,
+ "last": {
+  "where": "Bot 7",
+  "score": {
+   "away": 3,
+   "home": 0
+  },
+  "outs": 0,
+  "events": 238,
+  "status": "final"
+ },
+ "history": [
+  "03:30:54 Bot 7: guardado 3-0, 238 eventos",
+  "03:30:54 juego terminado, cuadra con el box score de MLB"
+ ],
+ "errors": [],
+ "verify": {
+  "ok": true,
+  "diffs": [],
+  "soft": []
+ },
+ "end": "2026-12-28T03:30:54.760Z"
+}
